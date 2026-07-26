@@ -41,13 +41,41 @@ jobs:
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
 
-      - name: Run tests
-        run: python -m pytest
+      - name: Run backend unit and service tests
+        run: python -m pytest --ignore=tests/live_node
+
+      - name: Run scenario security, cleanup, redaction, and export gates
+        run: >-
+          python -m pytest
+          tests/test_security.py
+          tests/test_mutation_route_security.py
+          tests/test_network_safety.py
+          tests/test_scenario_models.py
+          tests/test_scenario_service.py
+          tests/test_transaction_lifecycle_scenario.py
+          tests/test_attack_verification_service.py
+          tests/test_evidence_service.py
+          tests/test_reviewer_demo_service.py
+
+      - name: Summarize backend scenario gates
+        shell: bash
+        run: |
+          {
+            echo "## Verified Scenarios backend gates"
+            echo "- Unit and service suite passed"
+            echo "- Mutation token, origin, network, and route guards passed"
+            echo "- Success, failure, interruption, and cleanup paths passed"
+            echo "- Evidence redaction, manifest hashing, report, and bundle export passed"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   bitcoin-core-integration:
-    name: Bitcoin Core 28.1 regtest integration
+    name: Bitcoin Core 28.1 regtest integration (${{ matrix.clean_datadir }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        clean_datadir: [first, second]
     defaults:
       run:
         working-directory: backend
@@ -102,6 +130,18 @@ jobs:
       - name: Run deterministic live-node workflows and treasury proof
         run: python -m pytest tests/live_node -v
 
+      - name: Summarize live Verified Scenarios
+        shell: bash
+        working-directory: .
+        run: |
+          {
+            echo "## Verified Scenarios on Bitcoin Core 28.1"
+            echo "- Clean datadir pass: ${{ matrix.clean_datadir }}"
+            echo "- Transaction lifecycle, RBF, multisig PSBT, and CLTV passed"
+            echo "- Community Treasury Recovery and Core-reaching attacks passed"
+            echo "- Deterministic evidence export and session-owned cleanup passed"
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Show Bitcoin Core logs on failure
         if: failure()
         shell: bash
@@ -133,6 +173,12 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
 
       - name: Build
         run: npm run build
@@ -172,6 +218,8 @@ jobs:
           test -f docs/limitations.md
           test -f docs/docker-regtest.md
           test -f docs/supported-bitcoin-core.md
+          test -f docs/verified-scenarios.md
+          test -f docs/testing-and-ci.md
 
       - name: Summarize release gate
         shell: bash
@@ -179,7 +227,10 @@ jobs:
           {
             echo "## BitScope release readiness"
             echo "- Backend tests passed"
-            echo "- Frontend build passed"
+            echo "- Verified Scenarios security, cleanup, redaction, report, and export gates passed"
+            echo "- Verified Scenarios passed twice against disposable Bitcoin Core 28.1 datadirs"
+            echo "- Community Treasury Recovery flagship and Core-reaching attacks passed"
+            echo "- Frontend type check, lint, and production build passed"
             echo "- Docker Compose config validated"
             echo "- Required teaching and operations docs are present"
           } >> "$GITHUB_STEP_SUMMARY"

@@ -115,6 +115,7 @@ All routes are prefixed with `/api`.
 | Mempool and fees | `/mempool`, `/mempool/{txid}`, `/fees` |
 | Addresses and indexing | `/addresses/{address}`, `/index/scan-address` |
 | Wallet and regtest | `/wallets`, `/wallets/create`, `/wallets/load`, `/wallets/{wallet_name}/balance`, `/wallets/{wallet_name}/address`, `/wallets/{wallet_name}/utxos`, `/wallets/{wallet_name}/transactions`, `/regtest/mine`, `/regtest/faucet`, `/demo/run` |
+| Reviewer Mode | `/reviewer`, `/reviewer/runs`, `/reviewer/runs/{run_id}`, `/reviewer/runs/{run_id}/advance`, `/reviewer/runs/{run_id}/reset` |
 | Persistent labs | `/labs`, `/labs/{session_id}`, `/labs/{session_id}/reset`, `/labs/{session_id}/export`, `/labs/{session_id}?confirm=true` |
 | Verified scenarios | `/scenarios`, `/scenarios/{scenario_id}`, `/scenarios/{scenario_id}/runs`, `/scenario-runs/{run_id}`, `/scenario-runs/{run_id}/advance`, `/scenario-runs/{run_id}/reset`, `/scenario-runs/{run_id}/evidence`, `/scenario-runs/{run_id}/report`, `/scenario-runs/{run_id}/bundle`, `/scenario-runs/{run_id}?confirm=true` |
 | Scripts and data | `/scripts/decode`, `/scripts/template`, `/scripts/test-spend`, `/scripts/create-op-return` |
@@ -130,6 +131,7 @@ The frontend uses the Next.js app router. Pages are organized by learning workfl
 | --- | --- |
 | `/` | Node status dashboard |
 | `/demo` | Guided regtest onboarding and exportable command log |
+| `/capstone-demo` | Persistent reviewer walkthrough, expected attacks, Core evidence, lifecycle, proof export, and cleanup |
 | `/live` | Polling-backed live node monitor |
 | `/integrations` | JSON-RPC client examples, wallet RPC paths, SSE, and ZMQ setup |
 | `/peers` | Peer, Tor/I2P, service flag, and privacy visibility |

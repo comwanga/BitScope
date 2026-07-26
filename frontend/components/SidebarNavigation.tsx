@@ -69,7 +69,11 @@ const NAVIGATION_GROUPS: NavigationGroup[] = [
   {
     id: "practice-proof",
     label: "Practice & Proof",
-    items: [{ href: "/scenarios", label: "Verified Scenarios" }]
+    items: [
+      { href: "/scenarios", label: "Verified Scenarios" },
+      { href: "/policies/compare", label: "Policy Comparison" },
+      { href: "/capstone-demo", label: "Reviewer Demo" }
+    ]
   },
   {
     id: "advanced-tools",

@@ -173,17 +173,19 @@ Backend:
 
 ```bash
 cd backend
-pytest
+python -m pytest --ignore=tests/live_node
 ```
 
 Frontend:
 
 ```bash
 cd frontend
+npm run typecheck
+npm run lint
 npm run build
 ```
 
-CI runs backend tests, frontend build, and Docker Compose config validation through [CI / Staging](.github/workflows/ci-staging.yml).
+CI runs backend hardening gates, the complete live suite twice against clean disposable Bitcoin Core 28.1 datadirs, frontend type-check/lint/build, and Docker Compose validation through [CI / Staging](.github/workflows/ci-staging.yml).
 
 ## Documentation
 
@@ -193,13 +195,14 @@ CI runs backend tests, frontend build, and Docker Compose config validation thro
 - [Regtest guide](docs/regtest-guide.md): mining, coinbase maturity, and demo flow.
 - [Demo script](docs/demo-script.md): reviewer-facing walkthrough.
 - [Live RPC testing](docs/live-rpc-testing.md): isolated live-node pytest lifecycle and regtest failure mitigations.
+- [Testing and CI](docs/testing-and-ci.md): Phase 10 commands, coverage map, and release-readiness gates.
 - [Supported Bitcoin Core](docs/supported-bitcoin-core.md): pinned CI version, support policy, and deterministic regtest coverage.
 - [Limitations](docs/limitations.md): no hosted APIs, address-history limits, mainnet safety.
 - [Contributing](CONTRIBUTING.md): development workflow, verification commands, safety invariants, and pull-request expectations.
 
 ## Demo Story
 
-The intended demo starts from node status, creates or loads a regtest wallet, mines spendable coins, inspects blocks and transactions, explores mempool policy, exercises multisig/PSBT/timelock/script/data workflows, then closes with Integrations, Keys, and Learn to connect the UI back to `bitcoin-cli` and Bitcoin Core concepts.
+The canonical reviewer demo is `/capstone-demo`. It creates a clean persistent lab, verifies Core and regtest, runs Community Treasury Recovery by default (with a shorter transaction-lifecycle fallback), shows expected attacks and raw bounded Core evidence, renders the recorded lifecycle, downloads the deterministic proof bundle, and closes on explicit cleanup status. See [the reviewer demo script](docs/demo-script.md) for the five-minute and technical walkthroughs.
 
 ## License
 

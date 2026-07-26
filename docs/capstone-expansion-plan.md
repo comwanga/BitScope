@@ -423,23 +423,23 @@ Do not assume the flagship three-branch policy is supported. Implement the prove
 
 ### Phase 8 - Policy comparison
 
-- [ ] Add typed exact/derived/estimated/unknown/unsupported metrics.
-- [ ] Unit-test weight, witness, and fee calculations.
-- [ ] Compare the proved treasury policy with simple 2-of-3 multisig.
+- [x] Add typed exact/derived/estimated/unknown/unsupported metrics.
+- [x] Unit-test weight, witness, and fee calculations.
+- [x] Compare the proved treasury policy with simple 2-of-3 multisig.
 
 ### Phase 9 - Reviewer Mode
 
-- [ ] Build `/capstone-demo` on the persistent scenario engine.
-- [ ] Default to Community Treasury Recovery with transaction lifecycle fallback.
-- [ ] Prove clean-start, second-run, interruption/reset, export, and cleanup behavior.
-- [ ] Expand the reviewer demo script and expected questions.
+- [x] Build `/capstone-demo` on the persistent scenario engine.
+- [x] Default to Community Treasury Recovery with transaction lifecycle fallback.
+- [x] Prove clean-start, second-run, interruption/reset, export, and cleanup behavior.
+- [x] Expand the reviewer demo script and expected questions.
 
 ### Phase 10 - Testing and CI
 
-- [ ] Complete unit, security, interruption, cleanup, export, and report coverage.
-- [ ] Complete disposable Core 28.1 live coverage for required scenarios and attacks.
-- [ ] Extend the existing CI and release-readiness summary.
-- [ ] Run backend, frontend, Compose, live-node, cleanup, and redaction gates together.
+- [x] Complete unit, security, interruption, cleanup, export, and report coverage.
+- [x] Complete disposable Core 28.1 live coverage for required scenarios and attacks.
+- [x] Extend the existing CI and release-readiness summary.
+- [ ] Run backend, frontend, Compose, live-node, cleanup, and redaction gates together in CI; every local deterministic gate passes, but this workstation has neither a running Docker daemon nor a reachable pinned node.
 
 ### Phase 11 - Documentation and release
 
@@ -450,4 +450,4 @@ Do not assume the flagship three-branch policy is supported. Implement the prove
 
 ## Current delivery status
 
-Phases 1 through 7 are implemented. Transaction lifecycle, RBF replacement, multisig PSBT, real absolute-height CLTV, and Community Treasury Recovery use typed definitions, persistent state, protected mutation routes, deterministic proof bundles, proved negative paths, session-owned cleanup, and disposable Core 28.1 live tests. The flagship treasury additionally exports a specialized Proof of Spendability with exact compatibility, policy, branch, expected-rejection, evidence, and cleanup checks. The shared attack and lifecycle frameworks preserve bounded Core evidence and render recorded relationships without frontend inference. Curriculum mapping covers LBCLI Chapters 3-13 using only implemented pages and scenarios. Six progressively hinted challenges validate owner-scoped scenario runs, assertions, cleanup, Core identity, and canonical artifact hashes before unlocking final explanations or completion exports. Optional CPFP and OP_RETURN scenarios remain deferred. Phase 8's typed policy comparison is next.
+Phases 1 through 9 are implemented, and Phase 10 hardening is implemented pending an integrated CI run. Transaction lifecycle, RBF replacement, multisig PSBT, real absolute-height CLTV, and Community Treasury Recovery use typed definitions, persistent state, protected mutation routes, deterministic proof bundles, proved negative paths, session-owned cleanup, and disposable Core 28.1 live tests. The flagship treasury additionally exports a specialized Proof of Spendability with exact compatibility, policy, branch, expected-rejection, evidence, and cleanup checks. The shared attack and lifecycle frameworks preserve bounded Core evidence and render recorded relationships without frontend inference. Curriculum mapping covers LBCLI Chapters 3-13 using only implemented pages and scenarios. Six progressively hinted challenges validate owner-scoped scenario runs, assertions, cleanup, Core identity, and canonical artifact hashes before unlocking final explanations or completion exports. The policy comparison tool separates exact facts, deterministic derivations, bounded estimates, unknowns, and unsupported values while comparing the proved treasury with simple 2-of-3 multisig at a learner-selected fee rate. Reviewer Mode orchestrates a clean persistent lab, defaults to the treasury with a lifecycle fallback, exposes actual Core evidence and commands, restores interrupted runs, records recovery cleanup before replacement, downloads the deterministic bundle, and shows final cleanup. CI now runs explicit security, cleanup, interruption, redaction, report, and export gates; type-checks and lints the frontend; validates Compose; and repeats the complete live suite in separate disposable Core 28.1 containers and datadirs. Local deterministic gates pass, while the pinned live gate awaits CI because this workstation has no running Docker daemon or reachable node. Optional CPFP and OP_RETURN scenarios remain deferred.

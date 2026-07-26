@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends
+from decimal import Decimal
+
+from fastapi import APIRouter, Depends, Query
 
 from app.config import get_settings
 from app.models.curriculum import (
@@ -9,9 +11,11 @@ from app.models.curriculum import (
     CurriculumResponse,
 )
 from app.models.learning import LearningConceptsResponse, LearningRpcMethodsResponse
+from app.models.policy_comparison import PolicyCatalogResponse, PolicyComparisonResponse
 from app.services.challenge_service import ChallengeService
 from app.services.curriculum_service import CurriculumService
 from app.services.learning_service import LearningService
+from app.services.policy_comparison_service import PolicyComparisonService
 from app.services.scenario_artifact_store import ScenarioArtifactStore
 from app.services.scenario_run_store import ScenarioRunStore
 
@@ -41,6 +45,20 @@ def list_learning_rpc_methods() -> LearningRpcMethodsResponse:
 @router.get("/curriculum", response_model=CurriculumResponse)
 def get_curriculum() -> CurriculumResponse:
     return CurriculumService().curriculum()
+
+
+@router.get("/policies", response_model=PolicyCatalogResponse)
+def list_comparison_policies() -> PolicyCatalogResponse:
+    return PolicyComparisonService().catalog()
+
+
+@router.get("/policies/compare", response_model=PolicyComparisonResponse)
+def compare_policies(
+    left_policy_id: str = PolicyComparisonService.SIMPLE_POLICY_ID,
+    right_policy_id: str = PolicyComparisonService.TREASURY_POLICY_ID,
+    fee_rate_sat_vb: Decimal = Query(default=Decimal("2"), ge=Decimal("0.1"), le=Decimal("10000")),
+) -> PolicyComparisonResponse:
+    return PolicyComparisonService().compare(left_policy_id, right_policy_id, fee_rate_sat_vb)
 
 
 @router.get("/challenges", response_model=ChallengeCatalogResponse)

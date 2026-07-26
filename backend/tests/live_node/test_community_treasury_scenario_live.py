@@ -8,6 +8,7 @@ from app.services.evidence_service import EvidenceService
 from app.services.lab_session_service import LabSessionService
 from app.services.lab_session_store import LabSessionStore
 from app.services.proof_bundle_service import ProofBundleService
+from app.services.reviewer_demo_service import ReviewerDemoService
 from app.services.scenario_artifact_store import ScenarioArtifactStore
 from app.services.scenario_catalog import DEFAULT_SCENARIO_CATALOG
 from app.services.scenario_run_store import ScenarioRunStore
@@ -27,7 +28,6 @@ def test_live_core_28_1_integrated_community_treasury_proof(
     database = tmp_path / "community-treasury.sqlite3"
     lab_store = LabSessionStore(str(database))
     lab_service = LabSessionService(live_rpc_client, lab_store)
-    session = lab_service.create("community-treasury-recovery")
     run_store = ScenarioRunStore(str(database))
     artifacts = ScenarioArtifactStore(str(tmp_path / "scenario-artifacts"))
     scenario_service = ScenarioService(
@@ -38,25 +38,28 @@ def test_live_core_28_1_integrated_community_treasury_proof(
         artifacts,
         lab_store,
     )
+    reviewer = ReviewerDemoService(
+        lab_service,
+        scenario_service,
+        DEFAULT_SCENARIO_CATALOG,
+    )
+    session_id: str | None = None
+    replacement_session_id: str | None = None
 
     try:
-        created = scenario_service.create_run(
-            "community-treasury-recovery",
-            session.session_id,
-        )
-        ready = scenario_service.advance(
-            created.run_id,
-            session.session_id,
-            expected_revision=0,
-        )
-        verified = scenario_service.advance(
-            ready.run_id,
-            session.session_id,
-            expected_revision=1,
-        )
+        started = reviewer.start()
+        session_id = started.lab.session_id
+        assert started.run.scenario_id == "community-treasury-recovery"
+        assert started.lab.wallet_name.startswith(f"bitscope-session-{session_id}")
+
+        ready_view = reviewer.advance(started.run.run_id, session_id, expected_revision=0)
+        ready = ready_view.run
+        verified_view = reviewer.advance(ready.run_id, session_id, expected_revision=1)
+        verified = verified_view.run
 
         assert verified.current_state.value == "verified"
         assert verified.cleanup_status.value == "completed"
+        assert verified_view.can_export is True
         assert len(verified.completed_steps) == 53
         assert len(verified.assertion_results) == 25
         assert all(result.status.value == "passed" for result in verified.assertion_results)
@@ -69,7 +72,7 @@ def test_live_core_28_1_integrated_community_treasury_proof(
             "non-BIP68-final-emergency",
         ]
 
-        persisted_session = lab_store.get(session.session_id)
+        persisted_session = lab_store.get(session_id)
         assert persisted_session is not None
         assert persisted_session.status == "cleaned"
         assert len(persisted_session.owned_wallets) == 11
@@ -81,8 +84,8 @@ def test_live_core_28_1_integrated_community_treasury_proof(
             artifacts,
             DEFAULT_SCENARIO_CATALOG,
         )
-        first = bundle_service.bundle(verified.run_id, session.session_id)
-        second = bundle_service.bundle(verified.run_id, session.session_id)
+        first = bundle_service.bundle(verified.run_id, session_id)
+        second = bundle_service.bundle(verified.run_id, session_id)
         assert first.zip_bytes == second.zip_bytes
         assert first.manifest.final_result is not None
         assert first.manifest.final_result.value == "verified"
@@ -124,7 +127,18 @@ def test_live_core_28_1_integrated_community_treasury_proof(
         secret = live_rpc_client.settings.bitcoin_rpc_password.encode("utf-8")
         assert all(secret not in content for content in first.files.values())
         assert b"private_keys" not in first.files["proof-of-spendability.json"].lower()
+
+        reset = reviewer.reset(verified.run_id, session_id, expected_revision=verified.revision)
+        replacement_session_id = reset.replacement.lab.session_id
+        assert reset.interrupted_run_recovered is False
+        assert reset.previous_final_state.value == "verified"
+        assert replacement_session_id != session_id
+        assert reset.replacement.run.run_id != verified.run_id
+        assert reset.replacement.lab.status == "active"
     finally:
-        persisted = lab_store.get(session.session_id)
-        if persisted is not None and persisted.status == "active":
-            lab_service.cleanup(session.session_id)
+        for candidate in (session_id, replacement_session_id):
+            if candidate is None:
+                continue
+            persisted = lab_store.get(candidate)
+            if persisted is not None and persisted.status == "active":
+                lab_service.cleanup(candidate)

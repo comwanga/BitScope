@@ -46,7 +46,9 @@ The verified CLTV test funds a P2WSH `<height> OP_CHECKLOCKTIMEVERIFY OP_DROP <p
 
 The Community Treasury policy proof imports a public three-branch P2WSH Miniscript descriptor into a private-key-disabled coordinator wallet. Separate descriptor wallets contribute 2-of-3 operator, recovery, and emergency signatures through PSBTs. Core 28.1 must keep every one-signature PSBT incomplete, reject delayed transactions as `non-BIP68-final`, refuse finalization when sequence is below the script's `older()` value, and accept the unchanged recovery and emergency transactions after their relative block delays.
 
-The integrated `test_community_treasury_scenario_live.py` live test executes the registered 53-step scenario and exports the specialized Proof of Spendability twice. It requires 25 passed assertions, six precisely classified expected failures, complete session-owned cleanup, an exact Core 28.1 runtime, and byte-identical bundles.
+The integrated `test_community_treasury_scenario_live.py` live test enters through the Reviewer Mode orchestration service, executes the default registered 53-step scenario, and exports the specialized Proof of Spendability twice. It requires 25 passed assertions, six precisely classified expected failures, complete session-owned cleanup, an exact Core 28.1 runtime, byte-identical bundles, and a safe reset into a distinct replacement session.
+
+CI runs the complete live-node suite as a two-entry matrix. Each entry starts a separate disposable Bitcoin Core 28.1 container with a fresh datadir and removes it with volumes afterward. This proves the reviewer workflow twice without inheriting wallet names, addresses, transaction IDs, blocks, or UTXOs from the other run.
 
 The same live test is the pinned attack-framework gate. Its proof bundle must contain nine `expected_failure` entries in `evidence/attacks.summary.json`, covering signature insufficiency, PSBT incompleteness, premature timelock execution, and sequence modification with bounded safe Core observations.
 

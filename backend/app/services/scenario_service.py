@@ -104,28 +104,9 @@ class ScenarioService:
         self._require_revision(run, expected_revision)
         if run.current_state == ScenarioRunState.READY:
             definition = self.catalog.get_version(run.scenario_id, run.scenario_version)
-            if definition == TRANSACTION_LIFECYCLE_SCENARIO:
-                return self._execute_reviewed_scenario(run, definition, self.lifecycle_service)
-            if definition == RBF_REPLACEMENT_SCENARIO:
-                return self._execute_reviewed_scenario(run, definition, self.rbf_service)
-            if definition == MULTISIG_PSBT_SCENARIO:
-                return self._execute_reviewed_scenario(
-                    run,
-                    definition,
-                    self.multisig_psbt_service,
-                )
-            if definition == CLTV_TIMELOCK_SCENARIO:
-                return self._execute_reviewed_scenario(
-                    run,
-                    definition,
-                    self.cltv_timelock_service,
-                )
-            if definition == COMMUNITY_TREASURY_SCENARIO:
-                return self._execute_reviewed_scenario(
-                    run,
-                    definition,
-                    self.community_treasury_service,
-                )
+            executor = self._executor_for(definition)
+            if executor is not None:
+                return self._execute_reviewed_scenario(run, definition, executor)
             raise self._execution_not_available(run)
         if run.current_state != ScenarioRunState.CREATED:
             raise self._execution_not_available(run)
@@ -555,6 +536,91 @@ class ScenarioService:
         self.store.create(replacement)
         return replacement
 
+    def recover_interrupted(
+        self,
+        run_id: UUID,
+        lab_session_id: str,
+        expected_revision: int,
+    ) -> ScenarioRun:
+        """Clean session-owned resources and preserve an interrupted run as incomplete."""
+
+        previous = self.get_run(run_id, lab_session_id)
+        self._require_revision(previous, expected_revision)
+        if previous.current_state not in {
+            ScenarioRunState.RUNNING,
+            ScenarioRunState.VERIFYING,
+            ScenarioRunState.CLEANING,
+        }:
+            raise BitScopeError(
+                code="SCENARIO_RUN_NOT_INTERRUPTED",
+                message="Only an interrupted active scenario run can use recovery cleanup.",
+                status_code=409,
+                details={"run_id": str(run_id), "state": previous.current_state.value},
+            )
+
+        definition = self.catalog.get_version(previous.scenario_id, previous.scenario_version)
+        executor = self._executor_for(definition)
+        if executor is None:
+            raise self._execution_not_available(previous)
+        NetworkSafetyGuard(self.rpc).require_regtest()
+
+        timestamp = datetime.now(UTC)
+        if previous.current_state == ScenarioRunState.CLEANING:
+            cleaning = previous.with_cleanup_status(CleanupStatus.IN_PROGRESS, now=timestamp)
+        else:
+            cleaning = previous.checkpoint(
+                state=ScenarioRunState.CLEANING,
+                cleanup_status=CleanupStatus.IN_PROGRESS,
+                now=timestamp,
+            )
+        self.store.save(cleaning, expected_revision=previous.revision)
+
+        try:
+            executor.cleanup(cleaning)
+        except Exception as exc:
+            error = exc if isinstance(exc, BitScopeError) else self._internal_cleanup_error()
+            return self._finish_cleanup_failure(cleaning, error)
+
+        completed_at = datetime.now(UTC)
+        cleanup_evidence = self.lifecycle_recorder.cleanup_evidence(
+            cleaning,
+            completed_at,
+            1,
+        )
+        cleanup_evidence = EvidenceRecord.model_validate(
+            {
+                **cleanup_evidence.model_dump(mode="python"),
+                "label": "Interrupted scenario recovery cleanup",
+                "bitscope_interpretation": {
+                    "summary": "BitScope recovered an interrupted run by unloading only session-owned wallets.",
+                    "facts": [
+                        {"name": "lifecycle.cleanup_completed", "value": True},
+                        {"name": "scenario.interrupted_recovery", "value": True},
+                    ],
+                    "limitations": [
+                        "The interrupted execution is preserved as incomplete and is never reported as verified."
+                    ],
+                },
+            }
+        )
+        captured = self.evidence_service.capture(cleaning, cleanup_evidence)
+        cleanup_result = ScenarioStepResult(
+            step_id="cleanup",
+            status=ScenarioStepResultStatus.COMPLETED,
+            started_at=completed_at,
+            completed_at=completed_at,
+            evidence_ids=[captured.reference.evidence_id],
+        )
+        incomplete = cleaning.checkpoint(
+            state=ScenarioRunState.INCOMPLETE,
+            step_results=[cleanup_result],
+            evidence_references=[captured.reference],
+            cleanup_status=CleanupStatus.COMPLETED,
+            now=completed_at,
+        )
+        self._persist_checkpoint_with_evidence(cleaning, incomplete, [captured])
+        return incomplete
+
     def delete(self, run_id: UUID, lab_session_id: str, expected_revision: int) -> bool:
         run = self.get_run(run_id, lab_session_id)
         self._require_revision(run, expected_revision)
@@ -564,6 +630,19 @@ class ScenarioService:
         if deleted:
             self.artifact_store.delete_run(run)
         return deleted
+
+    def _executor_for(self, definition: ScenarioDefinition) -> ScenarioExecutor | None:
+        if definition == TRANSACTION_LIFECYCLE_SCENARIO:
+            return self.lifecycle_service
+        if definition == RBF_REPLACEMENT_SCENARIO:
+            return self.rbf_service
+        if definition == MULTISIG_PSBT_SCENARIO:
+            return self.multisig_psbt_service
+        if definition == CLTV_TIMELOCK_SCENARIO:
+            return self.cltv_timelock_service
+        if definition == COMMUNITY_TREASURY_SCENARIO:
+            return self.community_treasury_service
+        return None
 
     def _bitcoin_core_version(self) -> str | None:
         info = self.rpc.get_network_info()

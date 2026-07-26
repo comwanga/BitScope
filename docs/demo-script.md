@@ -1,100 +1,133 @@
-# BitScope Demo Script
+# BitScope reviewer demo
 
-## Goal
-
-Demonstrate that BitScope is a Bitcoin Core learning laboratory, not just a frontend explorer. The demo should repeatedly connect UI output to `bitcoin-cli`, JSON-RPC methods, raw JSON, and Bitcoin concepts.
+Reviewer Mode at `/capstone-demo` is the canonical capstone presentation. It uses the same persistent lab sessions, immutable Verified Scenario definitions, scenario runs, evidence records, lifecycle recorder, and deterministic proof-bundle exporter as the rest of BitScope. It is not the older one-shot `/demo` workflow.
 
 ## Prerequisites
 
-- Bitcoin Core installed.
-- `bitcoind` and `bitcoin-cli` available on `PATH`.
-- Backend environment configured from `backend/.env.example`.
-- Regtest selected as the demo network.
+- Bitcoin Core 28.1 is running with `-regtest`, wallet RPC support, and `-deprecatedrpc=create_bdb` for the reviewed multisig workflow.
+- Backend and frontend use matching local mutation tokens.
+- Backend RPC settings point to the disposable node.
+- No developer wallet or persistent mainnet datadir is in scope.
 
-## Start Regtest Node
-
-```bash
-bitcoind -regtest -daemon
-```
-
-Verify:
+Confirm the node before presenting:
 
 ```bash
 bitcoin-cli -regtest getblockchaininfo
+bitcoin-cli -regtest getnetworkinfo
 ```
 
-## Start BitScope
+Start BitScope and open `http://localhost:3000/capstone-demo`.
 
-Backend:
+## Five-minute presentation
 
-```bash
-cd backend
-uvicorn app.main:app --reload
-```
+1. **0:00–0:30 — Establish the boundary.** Show the prerequisites and explain that every mutation is blocked unless both configuration and the runtime node report regtest.
+2. **0:30–1:00 — Select the flagship.** Keep Community Treasury Recovery selected. Point out the short transaction-lifecycle fallback, immutable scenario version, step count, assertion count, and objective.
+3. **1:00–1:30 — Start clean.** Click **Start clean demo**. Show the unique session, wallet namespace, run UUID, revision, and twelve reviewer checkpoints.
+4. **1:30–2:00 — Verify the node.** Click **Verify node**. Show the Core 28.1 version, `regtest` chain, node-context evidence, raw bounded response, and equivalent `bitcoin-cli` commands.
+5. **2:00–3:30 — Execute.** Click **Run scenario**. Explain that the request may take several minutes because the flagship mines maturity and relative-delay blocks. When complete, show the immediate, recovery, and emergency paths; one-signature failures; premature BIP68 rejection; wrong-sequence failure; and all required assertions.
+6. **3:30–4:15 — Follow the lifecycle.** Show the three transaction tracks, two timelock-maturity events, confirmation events, and final cleanup event. Expand one raw Core result and its safe command.
+7. **4:15–4:45 — Export proof.** Download the ZIP and open the report. Identify `manifest.json`, `proof-of-spendability.json`, `lifecycle.json`, `commands.sh`, and redacted evidence files.
+8. **4:45–5:00 — Close on cleanup.** Show `cleanup: completed` and `lab: cleaned`. Explain that only wallets under the random session namespace were eligible for unloading.
 
-Frontend:
+If time is tight, choose **Transaction lifecycle** before starting. It preserves the same node check, expected attack, raw response, lifecycle, export, and cleanup structure with fewer branches.
 
-```bash
-cd frontend
-npm run dev
-```
+## Longer technical walkthrough
 
-Open:
+### 1. Definition and ownership
 
-```text
-http://localhost:3000
-```
+Open the selected scenario objective, concepts, steps, and assertions. Emphasize that Reviewer Mode accepts only `community-treasury-recovery` and `transaction-lifecycle`; arbitrary RPC method names or free-form executable steps are not accepted. The start endpoint creates a new lab session before creating the scenario run and cleans the session if run creation fails.
 
-## Presentation Flow
+### 2. Node-readiness checkpoint
 
-1. Open the dashboard.
-2. Show node status: chain, height, best block hash, sync status, pruning, and mempool count.
-3. Open the peer dashboard and explain connected peers, Tor/I2P visibility, services, and privacy warnings.
-4. Open the command card for `bitcoin-cli getblockchaininfo`.
-5. Expand raw JSON and explain that BitScope is showing Bitcoin Core's own response.
-5. Create or load a wallet.
-6. Generate a new address.
-7. Mine blocks to the address.
-8. Show wallet balance and explain coinbase maturity if relevant.
-9. Open the latest block.
-10. Explain the block header, Merkle root, nonce, difficulty, and confirmations.
-11. Inspect the coinbase transaction.
-12. Create a simple regtest transaction.
-13. Inspect transaction inputs and outputs.
-14. Open the transaction control lab and explain RBF, CPFP, package ancestors, descendants, and `testmempoolaccept`.
-15. Create a 2-of-3 multisig address from wallet-generated pubkeys.
-16. Fund the multisig address and spend it through a PSBT.
-17. Build a transaction with explicit nLockTime and sequence, then inspect `testmempoolaccept`.
-18. Generate CLTV and CSV scripts and decode their opcode behavior.
-19. Open Script Lab and build P2PKH, hashlock, or IF/ELSE redeem-script templates.
-20. Explain P2SH/P2WSH wrappers and why Bitcoin Core validates complete spends with `testmempoolaccept`.
-21. Open Data Tx and build an OP_RETURN transaction, first without broadcast.
-22. Show the nulldata script, fee, `testmempoolaccept`, and optional regtest broadcast.
-23. Open Integrations and explain JSON-RPC clients, wallet RPC paths, SSE, and optional ZMQ raw block/raw transaction notifications.
-24. Open Keys and explain xpubs, key origin fingerprints, derivation paths, watch-only descriptors, and hardware-wallet PSBT handoff.
-25. Explain the UTXO model, change output, fee, scriptPubKey, and witness fields.
-26. Decode one output script.
-27. Show mempool behavior before confirmation if the transaction remains unconfirmed.
-28. Mine a confirmation block.
-29. Reopen the transaction and show confirmation count.
-30. Open the learning page and connect the workflow to concepts such as UTXO, mempool, witness, SegWit, wallet, multisig, PSBT, timelocks, script validation, OP_RETURN, JSON-RPC, and descriptors.
-31. Emphasize the no-third-party-API policy and Bitcoin Core address-history limitation.
+The first advance records `getblockchaininfo`, `getnetworkinfo`, and `getblockcount`. Compare the raw response, BitScope interpretation, and equivalent commands. A mismatch stops before wallet creation, signing, mining, or broadcast.
 
-## Key Reviewer Talking Points
+### 3. Flagship policy
 
-- BitScope is powered entirely by local Bitcoin Core RPC.
-- Every major feature maps back to a `bitcoin-cli` command.
-- The app does not fake arbitrary address history.
-- Regtest makes it possible to mine, spend, confirm, and inspect transactions safely.
-- Mainnet is read-only by default.
-- The architecture is modular enough to extend into PSBT, descriptors, and local indexing later.
+Explain the public P2WSH Miniscript policy:
 
-## Manual Checks During Demo
+- any two of three operators can spend immediately;
+- any two of three recovery signers can spend after five blocks;
+- any two of three emergency signers can spend after ten blocks.
 
-- Bitcoin Core offline produces a friendly error.
-- Wrong RPC credentials do not leak secrets.
-- Empty mempool is handled gracefully.
-- Invalid block, transaction, address, and script inputs show useful messages.
-- Raw JSON toggles work.
-- Copy command buttons work.
-- Regtest-only actions are disabled outside regtest.
+Nine signer identities use isolated educational wallet contexts. The coordinator has private keys disabled. No private key belongs in the proof bundle.
+
+### 4. Positive and negative paths
+
+For every branch, show one-signature incompleteness followed by successful threshold signing. Show the premature recovery and emergency `non-BIP68-final` responses. Show the sequence-four PSBT that cannot satisfy `older(5)`. Expected failures count as evidence only when the typed attack framework first marks the attack applicable and Core returns the reviewed outcome.
+
+### 5. Verification and lifecycle
+
+Inspect required assertions and confirm none are failed or skipped. Follow lifecycle events by `track_id`; the frontend renders persisted events and does not reconstruct transaction state. Expand the CLI command and bounded raw result for one broadcast, one rejection, one maturity event, and cleanup.
+
+### 6. Deterministic proof
+
+Download the bundle twice from the same terminal revision and compare bytes or manifest hashes. The archive timestamp is normalized, files are ordered, and every file except the manifest is covered by the manifest. The specialized Proof of Spendability reports Core compatibility, policy branches, expected rejections, evidence links, and cleanup.
+
+### 7. Reset and interruption recovery
+
+Click **Reset safely** from a created, ready, or terminal run. BitScope preserves the previous run and starts a new random lab session. To demonstrate interruption recovery in a development environment, stop a request after the run reaches `running`, reload the page, and reset. Reviewer Mode refreshes the backend revision, transitions the old run through cleanup to `incomplete`, records recovery cleanup evidence, unloads only session-owned wallets, and then creates the replacement. It never converts the interrupted run into a verified result.
+
+## Expected screenshots
+
+Capture these states at a desktop width and one narrow/mobile width:
+
+1. Reviewer prerequisites and the selected Community Treasury Recovery card.
+2. Fresh run showing unique session ID, wallet namespace, run UUID, and checkpoints 3–5 complete.
+3. Ready state showing Core version, regtest, node-context raw response, and safe commands.
+4. Expected attacks showing at least one signature insufficiency and one premature timelock rejection.
+5. Lifecycle with immediate, recovery, emergency, maturity, confirmation, and cleanup events.
+6. Proof-export controls beside `cleanup: completed` and `lab: cleaned`.
+7. Safe reset notice showing a distinct replacement session and preserved prior state.
+
+Never use a screenshot containing RPC credentials, mutation tokens, private keys, browser storage, or a persistent developer wallet.
+
+## Likely reviewer questions
+
+### Is this scripted UI data?
+
+No. The UI reads backend-owned scenario revisions, evidence files, and lifecycle events produced from Bitcoin Core RPC responses. The deterministic fake transports are used only by ordinary unit tests; the pinned live job runs the same executor against Core 28.1.
+
+### Why does the demo require regtest?
+
+The scenario creates wallets, mines blocks, signs transactions, tests mempool acceptance, broadcasts, and confirms spends. Network guards compare configured and runtime chains before mutation, and protected routes require a local token.
+
+### Are expected failures hidden or treated as success?
+
+No. They are visible as `rejected as expected`, retain bounded Core observations, and remain distinct from unexpected failures. A failed required assertion or unexpected failure prevents a verified result.
+
+### Can the frontend claim a lifecycle event that the backend did not record?
+
+No. It renders the typed `lifecycle.timeline` and `lifecycle.cleanup` evidence. Event identifiers and ordinals are validated for uniqueness and order.
+
+### Are the signer wallets independent custodians?
+
+No. They are isolated wallet contexts in one local Core process for education. Production custody, hardware devices, secure key ceremonies, and organizational controls are explicitly out of scope.
+
+### Is the proof bundle a cryptographic attestation or audit?
+
+No. It is reproducible, redacted run evidence with hashes and normalized packaging. The manifest disclaimer explicitly rejects attestation, audit, formal-proof, and production-approval interpretations.
+
+### What happens if the browser or backend stops halfway through?
+
+The last committed revision remains in SQLite. The page stores only a convenience pointer, restores the backend-owned run, refreshes its revision, and offers recovery cleanup. The old run becomes `incomplete`; a new session is created for the replacement.
+
+### How do you avoid stale wallet names, addresses, and transaction IDs?
+
+Session identifiers and wallet namespaces are randomly generated. Addresses and transaction IDs come from the current node during execution. CI repeats the live suite in two separate disposable Core containers and datadirs.
+
+### Can cleanup unload an unrelated wallet?
+
+The lab service validates every wallet against the session namespace before unloading it. Scenario cleanup rules preserve unowned wallets.
+
+### Why can the flagship take longer than five minutes?
+
+The presentation narration is five minutes, but a cold execution must mine coinbase maturity plus recovery and emergency delays. Start the run before the presentation or use the transaction-lifecycle fallback when execution time is constrained.
+
+## Known limitations
+
+- The flagship uses isolated educational wallets in one local Bitcoin Core process, not physically separate signers.
+- Core 28.1 `create_bdb` compatibility is enabled because the reviewed multisig lesson still exercises `addmultisigaddress`.
+- Execution is synchronous; interruption recovery handles persisted active states but cannot preserve in-memory work that had not reached an evidence checkpoint.
+- Regtest fee rates are teaching inputs, not market estimates.
+- Taproot policy branches, CPFP Verified Scenario coverage, and OP_RETURN negative-standardness coverage remain deferred.
+- Browser storage contains only a run/session pointer and is not authoritative state.

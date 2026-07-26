@@ -957,6 +957,64 @@ export type CurriculumResponse = {
   explanation: string;
 };
 
+export type PolicyMetricCertainty = "exact" | "derived" | "estimated" | "unknown" | "unsupported";
+
+export type PolicyMetric = {
+  metric_id: string;
+  label: string;
+  certainty: PolicyMetricCertainty;
+  value: unknown | null;
+  unit: string | null;
+  explanation: string;
+};
+
+export type PolicyScenarioLink = {
+  scenario_id: string;
+  label: string;
+  href: string;
+};
+
+export type PolicyBranchEstimate = {
+  branch_id: string;
+  label: string;
+  required_signatures: number;
+  eligible_signers: number;
+  relative_delay_blocks: number | null;
+  absolute_delay: null;
+  script_size_bytes: number;
+  estimated_witness_bytes: number;
+  estimated_transaction_weight_wu: number;
+  estimated_transaction_vbytes: number;
+  estimated_fee_sats: number;
+  estimate_basis: string;
+};
+
+export type PolicyComparisonEntry = {
+  policy_id: string;
+  title: string;
+  summary: string;
+  metrics: PolicyMetric[];
+  branches: PolicyBranchEstimate[];
+  scenario_links: PolicyScenarioLink[];
+};
+
+export type PolicyCatalogResponse = {
+  policies: Array<{ policy_id: string; title: string; summary: string }>;
+  default_left_policy_id: string;
+  default_right_policy_id: string;
+};
+
+export type PolicyComparisonResponse = {
+  schema_version: 1;
+  selected_fee_rate_sat_vb: string;
+  fee_rate_source: "user_selected";
+  market_fee_estimate: PolicyMetric;
+  transaction_template: string;
+  metric_order: string[];
+  policies: [PolicyComparisonEntry, PolicyComparisonEntry];
+  warnings: string[];
+};
+
 export type ChallengeDefinition = {
   challenge_id: string;
   version: string;
@@ -1080,6 +1138,167 @@ export type TransactionLifecycleTimeline = {
   events: TransactionLifecycleEvent[];
 };
 
+export type ReviewerWalkthroughStep = {
+  ordinal: number;
+  step_id: string;
+  title: string;
+  explanation: string;
+  evidence_source: string;
+};
+
+export type ReviewerScenarioSummary = {
+  scenario_id: string;
+  version: string;
+  name: string;
+  summary: string;
+  difficulty: "beginner" | "intermediate" | "advanced";
+  related_lbcli_chapters: number[];
+  concepts: string[];
+  required_network: "regtest";
+  estimated_run_steps: number;
+  step_count: number;
+  assertion_count: number;
+  available: boolean;
+  unavailable_reason: string | null;
+};
+
+export type ReviewerDemoDefinition = {
+  schema_version: 1;
+  default_scenario_id: "community-treasury-recovery";
+  fallback_scenario_id: "transaction-lifecycle";
+  scenarios: ReviewerScenarioSummary[];
+  prerequisites: string[];
+  walkthrough: ReviewerWalkthroughStep[];
+  limitations: string[];
+};
+
+export type ReviewerScenarioFailure = {
+  failure_id: string;
+  step_id: string;
+  category: string;
+  expected: boolean;
+  code: string;
+  safe_message: string;
+  rpc_code: number | null;
+  raw_safe_details: unknown | null;
+  evidence_ids: string[];
+};
+
+export type ReviewerAssertionResult = {
+  assertion_id: string;
+  status: "passed" | "failed" | "skipped";
+  required: boolean;
+  expected_failure: boolean;
+  explanation: string;
+  evidence_ids: string[];
+};
+
+export type ReviewerScenarioRunState =
+  | "created"
+  | "ready"
+  | "running"
+  | "verifying"
+  | "cleaning"
+  | "verified"
+  | "verified_with_warnings"
+  | "failed"
+  | "incomplete"
+  | "cleanup_failed";
+
+export type ReviewerScenarioRun = {
+  run_id: string;
+  scenario_id: string;
+  scenario_version: string;
+  lab_session_id: string;
+  runtime_chain: "regtest";
+  bitcoin_core_version: string | null;
+  current_state: ReviewerScenarioRunState;
+  current_step_id: string | null;
+  revision: number;
+  completed_steps: string[];
+  failed_steps: string[];
+  skipped_steps: string[];
+  assertion_results: ReviewerAssertionResult[];
+  expected_failures: ReviewerScenarioFailure[];
+  unexpected_failures: ReviewerScenarioFailure[];
+  cleanup_status: "not_started" | "in_progress" | "completed" | "failed";
+  final_result: string | null;
+  created_at: string;
+  updated_at: string;
+  completed_at: string | null;
+};
+
+export type ReviewerLabSession = {
+  session_id: string;
+  wallet_name: string;
+  owned_wallets: string[];
+  wallet_generation: number;
+  runtime_chain: "regtest";
+  starting_height: number;
+  status: "creating" | "active" | "resetting" | "cleaned" | "cleanup_failed";
+  cleanup_status: string | null;
+};
+
+export type ReviewerDemoRun = {
+  definition: {
+    definition: {
+      scenario_id: string;
+      version: string;
+      name: string;
+      summary: string;
+      difficulty: string;
+      concepts: string[];
+      related_lbcli_chapters: number[];
+      estimated_run_steps: number;
+      steps: Array<{ step_id: string; phase: string; title: string; description: string }>;
+      assertions: Array<{ assertion_id: string; kind: string; description: string; required: boolean }>;
+    };
+    available: boolean;
+    unavailable_reason: string | null;
+  };
+  lab: ReviewerLabSession;
+  run: ReviewerScenarioRun;
+  proof_bundle_url: string;
+  report_url: string;
+  lifecycle_url: string;
+  can_advance: boolean;
+  can_export: boolean;
+  can_reset: true;
+};
+
+export type ReviewerDemoResetResponse = {
+  previous_run_id: string;
+  previous_final_state: ReviewerScenarioRunState;
+  interrupted_run_recovered: boolean;
+  replacement: ReviewerDemoRun;
+};
+
+export type ReviewerEvidenceRecord = {
+  evidence_id: string;
+  kind: string;
+  label: string;
+  step_id: string | null;
+  captured_at: string;
+  core_output: {
+    rpc_method: string | null;
+    safe_parameters: unknown;
+    result: unknown;
+    error: { code: string | number; message: string } | null;
+  } | null;
+  bitscope_interpretation: {
+    summary: string;
+    facts: Array<{ name: string; value: unknown; run_specific: boolean }>;
+    limitations: string[];
+  };
+  commands: Array<{ executable: "bitcoin-cli"; arguments: string[]; description: string }>;
+};
+
+export type ReviewerEvidenceResponse = {
+  run_id: string;
+  revision: number;
+  evidence: ReviewerEvidenceRecord[];
+};
+
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api";
 const LOCAL_ACCESS_TOKEN = process.env.NEXT_PUBLIC_BITSCOPE_LOCAL_ACCESS_TOKEN ?? "";
 
@@ -1200,6 +1419,73 @@ export async function fetchScenarioLifecycle(
     throw new Error(await extractApiError(response, "The scenario lifecycle could not be loaded."));
   }
   return response.json() as Promise<TransactionLifecycleTimeline>;
+}
+
+export async function fetchReviewerDefinition(): Promise<ReviewerDemoDefinition> {
+  const response = await fetch(`${API_BASE_URL}/reviewer`, { cache: "no-store" });
+  if (!response.ok) {
+    throw new Error(await extractApiError(response, "Reviewer Mode prerequisites could not be loaded."));
+  }
+  return response.json() as Promise<ReviewerDemoDefinition>;
+}
+
+export async function startReviewerDemo(scenarioId: string): Promise<ReviewerDemoRun> {
+  return postJson<ReviewerDemoRun>(
+    "/reviewer/runs",
+    { scenario_id: scenarioId },
+    "Reviewer Mode could not create a clean regtest session."
+  );
+}
+
+export async function fetchReviewerDemo(runId: string, labSessionId: string): Promise<ReviewerDemoRun> {
+  const query = new URLSearchParams({ lab_session_id: labSessionId });
+  const response = await fetch(`${API_BASE_URL}/reviewer/runs/${encodeURIComponent(runId)}?${query.toString()}`, { cache: "no-store" });
+  if (!response.ok) {
+    throw new Error(await extractApiError(response, "The previous reviewer run could not be restored."));
+  }
+  return response.json() as Promise<ReviewerDemoRun>;
+}
+
+export async function advanceReviewerDemo(run: ReviewerDemoRun): Promise<ReviewerDemoRun> {
+  return postJson<ReviewerDemoRun>(
+    `/reviewer/runs/${encodeURIComponent(run.run.run_id)}/advance`,
+    { lab_session_id: run.lab.session_id, expected_revision: run.run.revision },
+    "The reviewer run stopped before the next checkpoint."
+  );
+}
+
+export async function resetReviewerDemo(run: ReviewerDemoRun, replacementScenarioId?: string): Promise<ReviewerDemoResetResponse> {
+  return postJson<ReviewerDemoResetResponse>(
+    `/reviewer/runs/${encodeURIComponent(run.run.run_id)}/reset`,
+    {
+      lab_session_id: run.lab.session_id,
+      expected_revision: run.run.revision,
+      replacement_scenario_id: replacementScenarioId ?? null
+    },
+    "Reviewer Mode could not recover and reset the run."
+  );
+}
+
+export async function fetchScenarioEvidence(runId: string, labSessionId: string): Promise<ReviewerEvidenceResponse> {
+  const query = new URLSearchParams({ lab_session_id: labSessionId });
+  const response = await fetch(`${API_BASE_URL}/scenario-runs/${encodeURIComponent(runId)}/evidence?${query.toString()}`, { cache: "no-store" });
+  if (!response.ok) {
+    throw new Error(await extractApiError(response, "The reviewer evidence could not be loaded."));
+  }
+  return response.json() as Promise<ReviewerEvidenceResponse>;
+}
+
+export async function downloadReviewerProofBundle(run: ReviewerDemoRun): Promise<Blob> {
+  const backendOrigin = new URL(API_BASE_URL).origin;
+  const response = await fetch(`${backendOrigin}${run.proof_bundle_url}`, { cache: "no-store" });
+  if (!response.ok) {
+    throw new Error(await extractApiError(response, "The deterministic proof bundle could not be downloaded."));
+  }
+  return response.blob();
+}
+
+export function reviewerBackendUrl(path: string): string {
+  return `${new URL(API_BASE_URL).origin}${path}`;
 }
 
 export async function runDemoMode(
@@ -1759,6 +2045,31 @@ export async function fetchCurriculum(): Promise<CurriculumResponse> {
   return response.json() as Promise<CurriculumResponse>;
 }
 
+export async function fetchPolicyCatalog(): Promise<PolicyCatalogResponse> {
+  const response = await fetch(`${API_BASE_URL}/learn/policies`, { cache: "no-store" });
+  if (!response.ok) {
+    throw new Error(await extractApiError(response, "The policy catalogue could not be loaded."));
+  }
+  return response.json() as Promise<PolicyCatalogResponse>;
+}
+
+export async function comparePolicies(
+  leftPolicyId: string,
+  rightPolicyId: string,
+  feeRateSatVb: string
+): Promise<PolicyComparisonResponse> {
+  const query = new URLSearchParams({
+    left_policy_id: leftPolicyId,
+    right_policy_id: rightPolicyId,
+    fee_rate_sat_vb: feeRateSatVb
+  });
+  const response = await fetch(`${API_BASE_URL}/learn/policies/compare?${query.toString()}`, { cache: "no-store" });
+  if (!response.ok) {
+    throw new Error(await extractApiError(response, "The policies could not be compared."));
+  }
+  return response.json() as Promise<PolicyComparisonResponse>;
+}
+
 export async function fetchChallenges(): Promise<ChallengeCatalogResponse> {
   const response = await fetch(`${API_BASE_URL}/learn/challenges`, { cache: "no-store" });
   if (!response.ok) {
@@ -1810,7 +2121,12 @@ async function postJson<T>(path: string, body: Record<string, unknown>, fallback
 }
 
 function isMutationPath(path: string): boolean {
-  return MUTATION_PATHS.has(path) || /^\/wallets\/[^/]+\/address$/.test(path);
+  return (
+    MUTATION_PATHS.has(path)
+    || /^\/wallets\/[^/]+\/address$/.test(path)
+    || path === "/reviewer/runs"
+    || /^\/reviewer\/runs\/[^/]+\/(?:advance|reset)$/.test(path)
+  );
 }
 
 async function extractApiError(response: Response, fallback: string): Promise<string> {

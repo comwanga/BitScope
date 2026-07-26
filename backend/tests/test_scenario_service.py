@@ -8,7 +8,7 @@ from app.config import Settings, get_settings
 from app.errors import BitScopeError
 from app.main import create_app
 from app.models.lab import LabSession
-from app.models.scenario import ScenarioDefinition, ScenarioRun, ScenarioRunState
+from app.models.scenario import CleanupStatus, ScenarioDefinition, ScenarioRun, ScenarioRunState
 from app.services.lab_session_store import LabSessionStore
 from app.services.evidence_service import EvidenceService
 from app.services.proof_bundle_service import ProofBundleService
@@ -280,6 +280,52 @@ def test_reset_creates_a_new_run_without_rewriting_history(tmp_path: Path) -> No
     assert replacement.lab_session_id == previous.lab_session_id
     assert store.get(previous.run_id) == previous
     assert store.get(replacement.run_id) == replacement
+
+
+def test_interrupted_run_recovery_cleans_and_preserves_incomplete_history(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    service, store = build_service(tmp_path / "labs.sqlite3")
+    created = service.create_run("transaction-lifecycle", "session_alpha")
+    ready = service.advance(created.run_id, "session_alpha", expected_revision=0)
+    running = ready.transition_to(ScenarioRunState.RUNNING)
+    store.save(running, expected_revision=ready.revision)
+
+    class InterruptedExecutor:
+        def __init__(self) -> None:
+            self.cleaned: list[str] = []
+
+        def cleanup(self, run: ScenarioRun) -> list[str]:
+            self.cleaned.append(str(run.run_id))
+            return ["bitscope-session-owned-wallet"]
+
+    executor = InterruptedExecutor()
+    monkeypatch.setattr(service, "_executor_for", lambda _: executor)
+
+    recovered = service.recover_interrupted(
+        running.run_id,
+        "session_alpha",
+        expected_revision=running.revision,
+    )
+
+    assert recovered.current_state == ScenarioRunState.INCOMPLETE
+    assert recovered.cleanup_status == CleanupStatus.COMPLETED
+    assert recovered.final_result is not None and recovered.final_result.value == "incomplete"
+    assert recovered.step_results[-1].step_id == "cleanup"
+    assert recovered.evidence[-1].evidence_id == "lifecycle.cleanup"
+    assert executor.cleaned == [str(running.run_id)]
+    assert store.get(running.run_id) == recovered
+
+
+def test_interrupted_run_recovery_rejects_non_interrupted_state(tmp_path: Path) -> None:
+    service, _ = build_service(tmp_path / "labs.sqlite3")
+    created = service.create_run("transaction-lifecycle", "session_alpha")
+
+    with pytest.raises(BitScopeError) as error:
+        service.recover_interrupted(created.run_id, "session_alpha", expected_revision=0)
+
+    assert error.value.code == "SCENARIO_RUN_NOT_INTERRUPTED"
 
 
 def test_delete_requires_safe_state_and_correct_revision(tmp_path: Path) -> None:

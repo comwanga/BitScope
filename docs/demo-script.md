@@ -81,6 +81,8 @@ Capture these states at a desktop width and one narrow/mobile width:
 
 Never use a screenshot containing RPC credentials, mutation tokens, private keys, browser storage, or a persistent developer wallet.
 
+For v0.1.0, the repository tracks the current learner-first UI screenshots under `docs/screenshots/`, including Reviewer Mode before execution. Completed Reviewer Mode checkpoint screenshots remain a release-readiness item until they can be captured from a clean disposable Core 28.1 demonstration; do not substitute mocked data or fabricate a completed state.
+
 ## Likely reviewer questions
 
 ### Is this scripted UI data?

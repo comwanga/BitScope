@@ -86,6 +86,8 @@ Services keep Bitcoin-specific behavior out of route handlers:
 - `IntegrationService`: JSON-RPC client examples, wallet RPC paths, SSE, and optional ZMQ configuration.
 - `KeyService`: public descriptor, xpub, derivation path, watch-only wallet, and hardware-wallet PSBT education.
 - `LearningService`: concept catalog and RPC method reference.
+- `CurriculumService` and `ChallengeService`: implemented-only LBCLI mapping, progressive hints, and owner-scoped evidence-backed completion.
+- `PolicyComparisonService`: typed exact, derived, estimated, unknown, and unsupported policy metrics.
 - `LabSessionService`: SQLite-backed isolated lab ownership, resume, reset, export, and safe wallet cleanup.
 - `ScenarioCatalog`: immutable registry of reviewed, versioned scenario definitions and their run availability.
 - `ScenarioService`: ownership-scoped, optimistic-revision run creation, live regtest preparation, and dispatch to reviewed scenario-specific executors.
@@ -96,6 +98,9 @@ Services keep Bitcoin-specific behavior out of route handlers:
 - `EvidenceService`: typed evidence capture that keeps Bitcoin Core output separate from BitScope interpretation, recursively redacts credentials and private-key material, emits canonical JSON, and attaches a hash-backed reference to the owning run.
 - `ScenarioArtifactStore`: bounded, run-scoped evidence files with server-generated paths, canonical-content checks, and SHA-256 verification on every read.
 - `ProofBundleService`: deterministic Markdown reports, conditional transcript/command/assertion files, SHA-256 manifests, and ZIP exports with fixed metadata. Bundles are evidence, not attestations or audits.
+- `AttackVerificationService`: applicability-aware expected/unexpected/not-applicable classification with bounded safe Core observations.
+- `LifecycleRecorder`: typed ordered transaction events and explicit RBF, CPFP, timelock, confirmation, and cleanup relationships derived only from persisted evidence.
+- `ReviewerDemoService`: clean-session orchestration, treasury default with lifecycle fallback, interrupted-run recovery, safe reset, and proof-export readiness.
 
 Scenario runs are stored transactionally beside their owning lab sessions. Their identity fields and recorded histories are append-only, state changes use explicit transitions and revision checks, and reset creates a new run rather than rewriting the old run. Runs that may own resources cannot be reset or deleted until cleanup is recorded as complete.
 
@@ -121,7 +126,7 @@ All routes are prefixed with `/api`.
 | Scripts and data | `/scripts/decode`, `/scripts/template`, `/scripts/test-spend`, `/scripts/create-op-return` |
 | PSBT, multisig, timelocks | `/psbt/create`, `/psbt/decode`, `/psbt/wallet-process`, `/psbt/finalize`, `/multisig/create`, `/multisig/fund`, `/multisig/spend-psbt`, `/timelocks/transaction`, `/timelocks/script-template` |
 | Descriptors and Taproot | `/descriptors/analyze`, `/descriptors/wallet/{wallet_name}`, `/taproot/inspect` |
-| Learning and integrations | `/rpc/methods`, `/rpc/execute`, `/learn/concepts`, `/learn/rpc-methods`, `/integrations/rpc-examples`, `/keys/guide` |
+| Learning and integrations | `/rpc/methods`, `/rpc/execute`, `/learn/concepts`, `/learn/rpc-methods`, `/learn/curriculum`, `/learn/challenges`, `/learn/policies`, `/learn/policies/compare`, `/integrations/rpc-examples`, `/keys/guide` |
 
 ## Frontend Architecture
 
@@ -155,6 +160,9 @@ The frontend uses the Next.js app router. Pages are organized by learning workfl
 | `/keys` | Descriptor, xpub, derivation path, watch-only, and hardware-wallet PSBT education |
 | `/rpc` | Safe RPC method explorer |
 | `/learn` | Concept library connected to pages and RPC methods |
+| `/curriculum` | LBCLI Chapters 3–13 and evidence-backed Challenge Mode |
+| `/scenarios` | Verified Scenario catalogue, persistent runs, lifecycle, and proof export |
+| `/policies/compare` | Typed comparison of the proved treasury and simple 2-of-3 multisig |
 
 ## Shared UI Contracts
 
@@ -205,6 +213,20 @@ Public hosting is not appropriate for:
 - Mainnet signing, spending, or wallet operations.
 
 For public visibility, the repository includes `docs-site/`, a static GitHub Pages documentation site. For real learning workflows, users should run BitScope locally or through the Docker regtest stack.
+
+## Evidence and Reviewer Flow
+
+```text
+reviewed definition
+  -> session-owned executor
+  -> Bitcoin Core observation / classified negative path
+  -> typed redacted evidence + optimistic run checkpoint
+  -> backend-derived lifecycle and assertions
+  -> deterministic report, manifest, and ZIP
+  -> Reviewer Mode / independent bundle inspection
+```
+
+Browser state is a convenience pointer only. Scenario truth, revision, evidence, lifecycle, completion, and cleanup remain backend-owned.
 
 ## Bitcoin Core Limits
 

@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import { CommandExplanationCard } from "@/components/CommandExplanationCard";
 import { StatusCard } from "@/components/StatusCard";
 import { WarningBox } from "@/components/WarningBox";
+import { LabHeader, NextStepCard, UnderTheHood } from "@/components/learning/LearningLab";
 import {
   PsbtCreateResponse,
   PsbtDecodeResponse,
@@ -81,13 +82,12 @@ export function PsbtLab() {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      <header className="max-w-3xl">
-        <p className="text-sm font-semibold uppercase text-forest">PSBT laboratory</p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-normal text-ink sm:text-4xl">Build, inspect, and finalize PSBTs</h1>
-        <p className="mt-4 text-base leading-7 text-stone-700 sm:text-lg sm:leading-8">
-          Practice the Partially Signed Bitcoin Transaction flow without broadcasting raw transactions.
-        </p>
-      </header>
+      <LabHeader
+        eyebrow="PSBT laboratory"
+        question="How do people sign a transaction separately?"
+        description="Practice the Partially Signed Bitcoin Transaction flow: create, inspect, process, and finalize a portable transaction without broadcasting it."
+        badges={["Intermediate", "No broadcast", "Role-based flow"]}
+      />
 
       <WarningBox title="No broadcast step">
         <p>BitScope can create, decode, process, and finalize PSBTs here. It does not broadcast the final transaction.</p>
@@ -177,6 +177,12 @@ export function PsbtLab() {
       {created ? <CreateResult result={created} /> : null}
       {processed ? <ProcessResult result={processed} /> : null}
       {finalized ? <FinalizeResult result={finalized} /> : null}
+      <NextStepCard
+        title="How can Bitcoin delay when funds are spent?"
+        description="Move from collaborative signing to transaction and script conditions based on block height, time, and sequence age."
+        href="/timelocks"
+        actionLabel="Continue to timelocks"
+      />
     </div>
   );
 }
@@ -203,44 +209,50 @@ function DecodeSummary({ decoded }: { decoded: PsbtDecodeResponse }) {
         <StatusCard label="Fee" value={decoded.fee_btc === null ? "unknown" : `${decoded.fee_btc.toFixed(8)} BTC`} detail="Known after funding" />
         <StatusCard label="Next role" value={decoded.next_role ?? "unknown"} detail={decoded.is_complete ? "Complete" : "Still in progress"} />
       </div>
-      <CommandExplanationCard
-        title="PSBT decode"
-        command={decoded.cli_commands.join("\n")}
-        rpcMethod={decoded.rpc_methods.join(", ")}
-        parameters="[psbt]"
-        explanation={decoded.explanation}
-        concepts={decoded.concepts}
-        rawJson={decoded.raw}
-      />
+      <UnderTheHood summary="Under the hood: decode PSBT RPC">
+        <CommandExplanationCard
+          title="PSBT decode"
+          command={decoded.cli_commands.join("\n")}
+          rpcMethod={decoded.rpc_methods.join(", ")}
+          parameters="[psbt]"
+          explanation={decoded.explanation}
+          concepts={decoded.concepts}
+          rawJson={decoded.raw}
+        />
+      </UnderTheHood>
     </div>
   );
 }
 
 function CreateResult({ result }: { result: PsbtCreateResponse }) {
   return (
-    <CommandExplanationCard
-      title="Funded PSBT"
-      command={result.cli_commands.join("\n")}
-      rpcMethod={result.rpc_methods.join(", ")}
-      parameters={`["${result.recipient_address}", ${result.amount_btc}]`}
-      explanation={result.explanation}
-      concepts={result.concepts}
-      rawJson={result.raw}
-    />
+    <UnderTheHood summary="Under the hood: funded PSBT RPC">
+      <CommandExplanationCard
+        title="Funded PSBT"
+        command={result.cli_commands.join("\n")}
+        rpcMethod={result.rpc_methods.join(", ")}
+        parameters={`["${result.recipient_address}", ${result.amount_btc}]`}
+        explanation={result.explanation}
+        concepts={result.concepts}
+        rawJson={result.raw}
+      />
+    </UnderTheHood>
   );
 }
 
 function ProcessResult({ result }: { result: PsbtProcessResponse }) {
   return (
-    <CommandExplanationCard
-      title="Wallet-processed PSBT"
-      command={result.cli_commands.join("\n")}
-      rpcMethod={result.rpc_methods.join(", ")}
-      parameters={`[psbt, sign=${result.signed}]`}
-      explanation={result.explanation}
-      concepts={result.concepts}
-      rawJson={result.raw}
-    />
+    <UnderTheHood summary="Under the hood: wallet processing RPC">
+      <CommandExplanationCard
+        title="Wallet-processed PSBT"
+        command={result.cli_commands.join("\n")}
+        rpcMethod={result.rpc_methods.join(", ")}
+        parameters={`[psbt, sign=${result.signed}]`}
+        explanation={result.explanation}
+        concepts={result.concepts}
+        rawJson={result.raw}
+      />
+    </UnderTheHood>
   );
 }
 
@@ -259,15 +271,17 @@ function FinalizeResult({ result }: { result: PsbtFinalizeResponse }) {
           </pre>
         </section>
       ) : null}
-      <CommandExplanationCard
-        title="PSBT finalize"
-        command={result.cli_commands.join("\n")}
-        rpcMethod={result.rpc_methods.join(", ")}
-        parameters="[psbt]"
-        explanation={result.explanation}
-        concepts={result.concepts}
-        rawJson={result.raw}
-      />
+      <UnderTheHood summary="Under the hood: finalize PSBT RPC">
+        <CommandExplanationCard
+          title="PSBT finalize"
+          command={result.cli_commands.join("\n")}
+          rpcMethod={result.rpc_methods.join(", ")}
+          parameters="[psbt]"
+          explanation={result.explanation}
+          concepts={result.concepts}
+          rawJson={result.raw}
+        />
+      </UnderTheHood>
     </div>
   );
 }

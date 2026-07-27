@@ -6,7 +6,7 @@
     <title>BitScope Docs</title>
     <meta
       name="description"
-      content="BitScope is a local-first Bitcoin Core learning laboratory with a guided regtest demo, command explanations, and Bitcoin Core RPC workflows."
+      content="BitScope is a reproducible Bitcoin protocol laboratory that constructs, executes, attacks, and verifies transactions against a real Bitcoin Core node."
     />
     <link rel="icon" href="assets/bitscope-mark.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
@@ -27,18 +27,18 @@
       </nav>
       <div class="hero-grid">
         <section class="hero-copy">
-          <p class="eyebrow">Bitcoin Core lab</p>
-          <h1>Learn Bitcoin from your own node.</h1>
+          <p class="eyebrow">Reproducible Bitcoin protocol laboratory</p>
+          <h1>Construct, attack, and verify transactions against Bitcoin Core.</h1>
           <p>
-            BitScope is a local-first explorer and laboratory for Bitcoin Core RPC, regtest workflows,
-            wallets, transactions, scripts, PSBTs, descriptors, fees, peers, and node limits.
+            BitScope is local-first, regtest-focused, educational, and evidence-driven. Reviewed scenarios
+            record Bitcoin Core outcomes, expected failures, lifecycle events, cleanup, and deterministic proof bundles.
           </p>
           <div class="actions">
             <a class="button primary" href="https://github.com/comwanga/BitScope#quick-start">Run locally</a>
             <a class="button" href="#screenshots">View screenshots</a>
           </div>
         </section>
-        <img class="hero-shot" src="screenshots/demo-mode.png" alt="BitScope Demo Mode screen" />
+        <img class="hero-shot" src="screenshots/home.png" alt="BitScope learner Home screen" />
       </div>
     </header>
 
@@ -46,32 +46,33 @@
       <section id="screenshots" class="section">
         <div class="section-heading">
           <p class="eyebrow">Screenshots</p>
-          <h2>Interactive workflows, not a hosted explorer clone.</h2>
+          <h2>Real local-node workflows, not a hosted explorer.</h2>
           <p>
             These screens show BitScope interacting with a local regtest node and pairing each UI result with
-            command-line and JSON-RPC context.
+            command-line and JSON-RPC context. BitScope is not a mainnet wallet, custody service, production
+            treasury coordinator, security audit, or replacement for Bitcoin Core.
           </p>
         </div>
         <div class="gallery">
           <article>
-            <img src="screenshots/dashboard.png" alt="BitScope node dashboard" />
-            <h3>Node dashboard</h3>
+            <img src="screenshots/first-transaction.png" alt="BitScope First Transaction guided lab" />
+            <h3>First Transaction</h3>
           </article>
           <article>
-            <img src="screenshots/wallet-lab.png" alt="BitScope wallet lab" />
-            <h3>Wallet lab</h3>
+            <img src="screenshots/node-details.png" alt="BitScope Node Details" />
+            <h3>Node Details</h3>
           </article>
           <article>
-            <img src="screenshots/transaction-explorer.png" alt="BitScope transaction explorer" />
-            <h3>Transaction explorer</h3>
+            <img src="screenshots/learning-path.png" alt="BitScope curriculum Learning Path" />
+            <h3>Learning Path</h3>
           </article>
           <article>
-            <img src="screenshots/script-lab.png" alt="BitScope Script Lab" />
-            <h3>Script Lab</h3>
+            <img src="screenshots/reviewer-mode.png" alt="BitScope Reviewer Mode" />
+            <h3>Reviewer Mode</h3>
           </article>
           <article>
-            <img src="screenshots/learning-library.png" alt="BitScope learning library" />
-            <h3>Learning library</h3>
+            <img src="screenshots/learning-library.png" alt="BitScope Concept Library" />
+            <h3>Concept Library</h3>
           </article>
         </div>
       </section>
@@ -88,11 +89,11 @@
         <div class="cards">
           <article>
             <h3>Frontend</h3>
-            <p>Next.js pages for dashboards, labs, command explanations, and educational workflows.</p>
+            <p>Next.js pages for dashboards, Verified Scenarios, Reviewer Mode, curriculum, policy comparison, and labs.</p>
           </article>
           <article>
             <h3>Backend</h3>
-            <p>FastAPI services translate Bitcoin Core RPC responses into friendly, secret-safe learning data.</p>
+            <p>FastAPI executes closed reviewed workflows and emits typed, redacted, hash-covered evidence.</p>
           </article>
           <article>
             <h3>Bitcoin Core</h3>
@@ -108,8 +109,8 @@
 cd BitScope
 .\scripts\compose.ps1 up --build</code></pre>
         <p>
-          Open <code>http://localhost:3000</code>, then use Demo Mode to create a clean wallet, mine mature
-          regtest coins, send a transaction, decode script, and export the command trail.
+          Open <code>http://localhost:3000/capstone-demo</code> for the canonical Reviewer Mode walkthrough,
+          or use the shorter Demo Mode for basic wallet and transaction onboarding.
         </p>
       </section>
     </main>

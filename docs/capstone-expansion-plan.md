@@ -366,7 +366,7 @@ Do not assume the flagship three-branch policy is supported. Implement the prove
 - [x] Record pinned live-node status and the reason it was not run locally.
 - [x] Identify legacy BDB multisig dependence.
 - [x] Create this expansion plan without adding a production feature.
-- [ ] Run the pinned 28.1 live tests when a disposable node or Docker daemon is available.
+- [x] Run the pinned 28.1 live tests against two disposable clean datadirs in CI.
 
 ### Phase 1 - Verified Scenarios domain
 
@@ -390,7 +390,7 @@ Do not assume the flagship three-branch policy is supported. Implement the prove
   - [x] RBF replacement: opt-in signaling, exact insufficient-fee rejection, original eviction, replacement confirmation, evidence, and cleanup.
   - [x] Multisig PSBT: one-key signer contexts, one-signature incompleteness, 2-of-3 completion, preflight, confirmation, deterministic evidence, and cleanup.
   - [x] CLTV timelock: real P2WSH funding, ephemeral BIP143 signing, exact premature/final-sequence/low-nLockTime rejections, bounded maturity, confirmation, deterministic evidence, and cleanup.
-- [ ] Add CPFP and OP_RETURN only after the mandatory four are complete or in parallel without weakening them.
+- [x] Keep CPFP and OP_RETURN as explicitly deferred optional scenarios after completing the mandatory four.
 - [x] Give every mandatory foundational scenario a meaningful proved negative path, live test, evidence, and cleanup.
 
 ### Phase 4 - Community Treasury Recovery
@@ -443,11 +443,13 @@ Do not assume the flagship three-branch policy is supported. Implement the prove
 
 ### Phase 11 - Documentation and release
 
-- [ ] Update product identity, architecture, limitations, demo, live testing, and support docs.
-- [ ] Add scenario authoring, proof bundle, threat model, curriculum, and verified-scenario docs.
-- [ ] Inspect tags and release history before selecting a semantic version.
-- [ ] Prepare release notes, migration notes, screenshots, verification commands, and limitations.
+- [x] Update product identity, architecture, limitations, demo, live testing, and support docs.
+- [x] Add scenario authoring, proof bundle, threat model, curriculum, and verified-scenario docs.
+- [x] Inspect local/remote tags and GitHub releases before selecting `v0.1.0` as the first release candidate.
+- [x] Complete release preparation: notes, migration guidance, verification commands, honest limitations, and six current learner-first screenshots.
+- [ ] Capture completed states from the manual clean Reviewer Mode walkthrough.
+- [ ] Run the final `workflow_dispatch` release-readiness gate from the Phase 11 commit.
 
 ## Current delivery status
 
-Phases 1 through 10 are implemented and validated in CI. Transaction lifecycle, RBF replacement, multisig PSBT, real absolute-height CLTV, and Community Treasury Recovery use typed definitions, persistent state, protected mutation routes, deterministic proof bundles, proved negative paths, session-owned cleanup, and disposable Core 28.1 live tests. The flagship treasury additionally exports a specialized Proof of Spendability with exact compatibility, policy, branch, expected-rejection, evidence, and cleanup checks. The shared attack and lifecycle frameworks preserve bounded Core evidence and render recorded relationships without frontend inference. Curriculum mapping covers LBCLI Chapters 3-13 using only implemented pages and scenarios. Six progressively hinted challenges validate owner-scoped scenario runs, assertions, cleanup, Core identity, and canonical artifact hashes before unlocking final explanations or completion exports. The policy comparison tool separates exact facts, deterministic derivations, bounded estimates, unknowns, and unsupported values while comparing the proved treasury with simple 2-of-3 multisig at a learner-selected fee rate. Reviewer Mode orchestrates a clean persistent lab, defaults to the treasury with a lifecycle fallback, exposes actual Core evidence and commands, restores interrupted runs, records recovery cleanup before replacement, downloads the deterministic bundle, and shows final cleanup. CI runs explicit security, cleanup, interruption, redaction, report, and export gates; type-checks and lints the frontend; validates Compose; and repeats the complete live suite in separate disposable Core 28.1 containers and datadirs. PR #15 passed the backend, frontend, Compose, and both pinned live-node matrix entries. Optional CPFP and OP_RETURN scenarios remain deferred. Phase 11 documentation and release preparation is next.
+Phases 0 through 11 are implemented and ready for review. The `v0.1.0` release package is prepared, while completed-state captures from the clean Reviewer Mode walkthrough, the two-person usability observation, the final dispatched release gate, merge, and tagging remain explicitly open release gates. Transaction lifecycle, RBF replacement, multisig PSBT, real absolute-height CLTV, and Community Treasury Recovery use typed definitions, persistent state, protected mutation routes, deterministic proof bundles, proved negative paths, session-owned cleanup, and disposable Core 28.1 live tests. The flagship treasury additionally exports a specialized Proof of Spendability with exact compatibility, policy, branch, expected-rejection, evidence, and cleanup checks. The shared attack and lifecycle frameworks preserve bounded Core evidence and render recorded relationships without frontend inference. Curriculum mapping covers LBCLI Chapters 3-13 using only implemented pages and scenarios. Six progressively hinted challenges validate owner-scoped scenario runs, assertions, cleanup, Core identity, and canonical artifact hashes before unlocking final explanations or completion exports. The policy comparison tool separates exact facts, deterministic derivations, bounded estimates, unknowns, and unsupported values while comparing the proved treasury with simple 2-of-3 multisig at a learner-selected fee rate. Reviewer Mode orchestrates a clean persistent lab, defaults to the treasury with a lifecycle fallback, exposes actual Core evidence and commands, restores interrupted runs, records recovery cleanup before replacement, downloads the deterministic bundle, and shows final cleanup. CI runs explicit security, cleanup, interruption, redaction, report, and export gates; type-checks and lints the frontend; validates Compose; and repeats the complete live suite in separate disposable Core 28.1 containers and datadirs. PR #15 passed the backend, frontend, Compose, and both pinned live-node matrix entries. Optional CPFP and OP_RETURN scenarios remain deferred.

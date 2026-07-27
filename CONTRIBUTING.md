@@ -8,6 +8,8 @@ BitScope is a local-first Bitcoin Core learning laboratory. Contributions should
 - Use regtest for mining, wallet mutation, signing, funding, and broadcast workflows.
 - Review [the limitations](docs/limitations.md) before proposing hosted services, address-history features, or mainnet behavior.
 - Check [the supported Bitcoin Core policy](docs/supported-bitcoin-core.md) when changing RPC parameters or wallet behavior.
+- Read [the scenario authoring contract](docs/scenario-authoring.md) before adding or changing a Verified Scenario.
+- Read [the threat model](docs/threat-model.md) before changing trust boundaries, token handling, RPC capabilities, evidence, or cleanup.
 
 ## Local Setup
 
@@ -50,6 +52,7 @@ For a containerized regtest environment, follow [the Docker guide](docs/docker-r
 - Keep request models bounded and return stable `BitScopeError` codes with secret-safe details.
 - Do not expose RPC credentials, private keys, seed material, xprvs, wallet unlock data, or unfiltered upstream errors.
 - Add focused unit tests for service behavior and security boundaries.
+- Preserve deterministic, recursively redacted evidence and verify every artifact hash before export.
 
 ### Frontend
 
@@ -85,13 +88,15 @@ Run the backend suite:
 
 ```powershell
 cd backend
-python -m pytest
+python -m pytest --ignore=tests/live_node
 ```
 
-Build the frontend:
+Type-check, lint, and build the frontend:
 
 ```powershell
 cd frontend
+npm run typecheck
+npm run lint
 npm run build
 ```
 
@@ -102,6 +107,8 @@ docker compose config
 ```
 
 Changes to real RPC workflows should also run the opt-in tests described in [Live Bitcoin Core RPC Testing](docs/live-rpc-testing.md). These tests must use an isolated regtest node and disposable wallets.
+
+Scenario changes must additionally cover parsing, state transitions, expected and unexpected failure classification, success and failure cleanup, interruption recovery, redaction, manifest hashing, report generation, and deterministic export. The pinned live test must create all wallets, addresses, outpoints, transactions, and blocks within its own disposable datadir.
 
 ## Documentation
 
@@ -116,6 +123,7 @@ Use relative links for repository documents and verify that every referenced pat
 - Explain the user-visible outcome and safety implications in the pull request.
 - List the exact verification commands and results.
 - Call out any live-node test prerequisites or intentionally deferred follow-up work.
+- Do not claim that regtest evidence is a security audit, formal proof, production approval, or custody validation.
 - Keep the branch current with `main` and resolve CI failures before requesting review.
 
 ## Reporting Security Issues

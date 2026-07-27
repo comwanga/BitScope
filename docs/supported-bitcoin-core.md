@@ -22,7 +22,7 @@ The integration lifecycle uses a temporary container and datadir, creates a uniq
 - RBF fee bumping;
 - CPFP child construction.
 
-The container and its wallet state are removed after every CI run, including failed runs.
+The complete live suite runs twice in independent CI matrix entries. Each entry receives a fresh container and datadir, and the container plus volumes are removed even after failure. PR #15 demonstrated both clean Core 28.1 entries passing alongside backend, frontend, and Compose gates.
 
 The multisig paths require the pinned node's explicit `-deprecatedrpc=create_bdb` compatibility option. This is a tested legacy-wallet constraint, not support guidance for new production wallet designs.
 
@@ -42,3 +42,7 @@ $env:BITCOIN_RPC_PASSWORD = "<rpc-password>"
 ```
 
 Never point this test suite at a persistent wallet or a non-regtest node. When live tests are explicitly enabled, a configuration or runtime-chain mismatch is a test failure rather than a skip.
+
+## Upgrade policy
+
+Do not move the pin merely because a newer Core version exists. A proposed upgrade must prove all mandatory scenarios, exact negative classifications, treasury policy branches, deterministic export, and cleanup against the candidate; update compatibility documentation and expected results; record the reason; and preserve a clear rollback path. Version-specific text classifiers require particular scrutiny.

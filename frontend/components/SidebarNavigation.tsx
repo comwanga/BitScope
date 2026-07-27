@@ -16,70 +16,60 @@ type NavigationGroup = {
 };
 
 const START_ITEMS: NavigationItem[] = [
-  { href: "/", label: "Dashboard" },
-  { href: "/demo", label: "Demo" },
-  { href: "/curriculum", label: "Learning Path" },
-  { href: "/learn", label: "Concept Library" }
+  { href: "/", label: "Home" },
+  { href: "/learn/first-transaction", label: "First Transaction" }
 ];
 
 const NAVIGATION_GROUPS: NavigationGroup[] = [
   {
-    id: "core-basics",
-    label: "Bitcoin Core Basics",
+    id: "learn",
+    label: "Learn",
     items: [
-      { href: "/live", label: "Node & Live Status" },
-      { href: "/peers", label: "Peers" },
-      { href: "/blocks", label: "Blocks" },
-      { href: "/mempool", label: "Mempool" },
-      { href: "/fees", label: "Fees" }
-    ]
-  },
-  {
-    id: "wallets-funding",
-    label: "Wallets & Funding",
-    items: [
-      { href: "/regtest", label: "Regtest" },
-      { href: "/wallet", label: "Wallet" },
-      { href: "/address", label: "Addresses" },
-      { href: "/keys", label: "Keys" },
-      { href: "/descriptors", label: "Descriptors" }
-    ]
-  },
-  {
-    id: "transactions",
-    label: "Transactions",
-    items: [
-      { href: "/transactions", label: "Transaction Explorer" },
-      { href: "/tx-control", label: "Fee Bumping" },
-      { href: "/multisig", label: "Multisig" },
-      { href: "/psbt", label: "PSBT" },
-      { href: "/timelocks", label: "Timelocks" },
-      { href: "/data-tx", label: "OP_RETURN Data" }
-    ]
-  },
-  {
-    id: "script",
-    label: "Bitcoin Script",
-    items: [
-      { href: "/script", label: "Script Explorer" },
-      { href: "/script-lab", label: "Script Lab" },
-      { href: "/taproot", label: "Taproot" }
-    ]
-  },
-  {
-    id: "practice-proof",
-    label: "Practice & Proof",
-    items: [
+      { href: "/curriculum", label: "Learning Path" },
+      { href: "/learn", label: "Concept Library" },
+      { href: "/demo", label: "Quick Demo" },
       { href: "/scenarios", label: "Verified Scenarios" },
-      { href: "/policies/compare", label: "Policy Comparison" },
       { href: "/capstone-demo", label: "Reviewer Demo" }
     ]
   },
   {
-    id: "advanced-tools",
-    label: "Advanced Tools",
+    id: "explore",
+    label: "Explore",
+    items: [
+      { href: "/transactions", label: "Transactions" },
+      { href: "/blocks", label: "Blocks" },
+      { href: "/address", label: "Addresses" },
+      { href: "/script", label: "Scripts" },
+      { href: "/node", label: "Node Details" },
+      { href: "/mempool", label: "Mempool" },
+      { href: "/live", label: "Live Status" },
+      { href: "/peers", label: "Peers" },
+      { href: "/fees", label: "Fees" }
+    ]
+  },
+  {
+    id: "build",
+    label: "Build",
+    items: [
+      { href: "/wallet", label: "Wallet" },
+      { href: "/regtest", label: "Regtest Controls" },
+      { href: "/tx-control", label: "Fee Bumping" },
+      { href: "/multisig", label: "Multisig" },
+      { href: "/psbt", label: "PSBT" },
+      { href: "/timelocks", label: "Timelocks" },
+      { href: "/data-tx", label: "OP_RETURN Data" },
+      { href: "/script-lab", label: "Script Lab" },
+      { href: "/taproot", label: "Taproot" },
+      { href: "/policies/compare", label: "Policy Comparison" }
+    ]
+  },
+  {
+    id: "developer",
+    label: "Developer",
     items: [
       { href: "/rpc", label: "RPC Explorer" },
+      { href: "/descriptors", label: "Descriptors" },
+      { href: "/keys", label: "Keys" },
       { href: "/integrations", label: "Integrations" },
       { href: "/indexer", label: "Local Indexer" }
     ]
@@ -90,7 +80,7 @@ export function SidebarNavigation() {
   const pathname = usePathname();
   const currentGroupId = groupForPath(pathname)?.id ?? null;
   const [openGroups, setOpenGroups] = useState<Set<string>>(
-    () => new Set(["core-basics", ...(currentGroupId ? [currentGroupId] : [])])
+    () => new Set(["learn", ...(currentGroupId ? [currentGroupId] : [])])
   );
 
   useEffect(() => {
@@ -182,7 +172,8 @@ function NavigationLink({ item, active }: { item: NavigationItem; active: boolea
 }
 
 function isActivePath(pathname: string, href: string): boolean {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+  if (href === "/" || href === "/learn") return pathname === href;
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 function groupForPath(pathname: string): NavigationGroup | undefined {

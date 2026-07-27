@@ -48,6 +48,11 @@ select {
   font: inherit;
 }
 
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 3px solid rgb(var(--color-brass));
+  outline-offset: 3px;
+}
+
 pre,
 code {
   max-width: 100%;

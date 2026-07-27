@@ -5,6 +5,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { CommandExplanationCard } from "@/components/CommandExplanationCard";
 import { StatusCard } from "@/components/StatusCard";
 import { WarningBox } from "@/components/WarningBox";
+import { LabHeader, NextStepCard, UnderTheHood } from "@/components/learning/LearningLab";
 import {
   MultisigCreateResponse,
   MultisigFundResponse,
@@ -87,13 +88,12 @@ export function MultisigLab() {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      <header className="max-w-3xl">
-        <p className="text-sm font-semibold uppercase text-forest">Multisig laboratory</p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-normal text-ink sm:text-4xl">Create, fund, and spend multisig</h1>
-        <p className="mt-4 text-base leading-7 text-stone-700 sm:text-lg sm:leading-8">
-          Generate wallet-backed public keys, register an m-of-n multisig address, fund it on regtest, then spend from it with a PSBT.
-        </p>
-      </header>
+      <LabHeader
+        eyebrow="Multisig laboratory"
+        question="How can several keys control the same bitcoin?"
+        description="Generate wallet-backed public keys, register an m-of-n multisig address, fund it on regtest, then spend from it with a PSBT."
+        badges={["Intermediate", "Regtest", "Three stages"]}
+      />
 
       <WarningBox title="Expected regtest sequence">
         <p>Create or load a wallet, mine 101 blocks to make spendable coins, create the multisig address, fund it, then build the PSBT spend. Destination fields expect Bitcoin addresses, not wallet names.</p>
@@ -159,6 +159,12 @@ export function MultisigLab() {
       {created ? <CreateResult result={created} /> : null}
       {funded ? <FundResult result={funded} /> : null}
       {spent ? <SpendResult result={spent} /> : null}
+      <NextStepCard
+        title="How do people sign a transaction separately?"
+        description="Use the dedicated PSBT lab to inspect the portable transaction, process it with wallet keys, and finalize it without broadcasting."
+        href="/psbt"
+        actionLabel="Continue to PSBTs"
+      />
     </div>
   );
 }
@@ -182,7 +188,9 @@ function CreateResult({ result }: { result: MultisigCreateResponse }) {
           ))}
         </div>
       </section>
-      <CommandExplanationCard title="Create multisig" command={result.cli_commands.join("\n")} rpcMethod={result.rpc_methods.join(", ")} parameters={`${result.required_signatures}-of-${result.signer_count}`} explanation={result.explanation} concepts={result.concepts} rawJson={result.raw} />
+      <UnderTheHood summary="Under the hood: create multisig RPC">
+        <CommandExplanationCard title="Create multisig" command={result.cli_commands.join("\n")} rpcMethod={result.rpc_methods.join(", ")} parameters={`${result.required_signatures}-of-${result.signer_count}`} explanation={result.explanation} concepts={result.concepts} rawJson={result.raw} />
+      </UnderTheHood>
     </div>
   );
 }
@@ -199,7 +207,9 @@ function FundResult({ result }: { result: MultisigFundResponse }) {
       <Link href={`/transactions?txid=${result.txid}`} className="inline-block break-all rounded-md border border-stone-300 bg-white px-3 py-2 text-sm font-semibold text-forest hover:bg-stone-50 hover:text-ink">
         Open funding transaction
       </Link>
-      <CommandExplanationCard title="Fund multisig" command={result.cli_commands.join("\n")} rpcMethod={result.rpc_methods.join(", ")} parameters={`["${result.multisig_address}", ${result.amount_btc}]`} explanation={result.explanation} concepts={result.concepts} rawJson={result.raw} />
+      <UnderTheHood summary="Under the hood: fund multisig RPC">
+        <CommandExplanationCard title="Fund multisig" command={result.cli_commands.join("\n")} rpcMethod={result.rpc_methods.join(", ")} parameters={`["${result.multisig_address}", ${result.amount_btc}]`} explanation={result.explanation} concepts={result.concepts} rawJson={result.raw} />
+      </UnderTheHood>
     </div>
   );
 }
@@ -214,7 +224,9 @@ function SpendResult({ result }: { result: MultisigSpendResponse }) {
         <StatusCard label="Change position" value={result.change_position === null ? "none" : String(result.change_position)} detail="Wallet-selected change" />
       </section>
       <TextArtifact title={result.hex ? "Raw transaction hex" : "Final PSBT"} value={result.hex ?? result.final_psbt ?? result.processed_psbt} />
-      <CommandExplanationCard title="Spend multisig with PSBT" command={result.cli_commands.join("\n")} rpcMethod={result.rpc_methods.join(", ")} parameters={`["${result.multisig_address}", "${result.destination_address}", ${result.amount_btc}]`} explanation={result.explanation} concepts={result.concepts} rawJson={result.raw} />
+      <UnderTheHood summary="Under the hood: multisig PSBT RPC">
+        <CommandExplanationCard title="Spend multisig with PSBT" command={result.cli_commands.join("\n")} rpcMethod={result.rpc_methods.join(", ")} parameters={`["${result.multisig_address}", "${result.destination_address}", ${result.amount_btc}]`} explanation={result.explanation} concepts={result.concepts} rawJson={result.raw} />
+      </UnderTheHood>
     </div>
   );
 }

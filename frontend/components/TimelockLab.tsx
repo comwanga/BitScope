@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { CommandExplanationCard } from "@/components/CommandExplanationCard";
 import { StatusCard } from "@/components/StatusCard";
 import { WarningBox } from "@/components/WarningBox";
+import { LabHeader, NextStepCard, UnderTheHood } from "@/components/learning/LearningLab";
 import {
   LocktimeTransactionResponse,
   TimelockScriptResponse,
@@ -66,13 +67,12 @@ export function TimelockLab() {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      <header className="max-w-3xl">
-        <p className="text-sm font-semibold uppercase text-forest">Timelock laboratory</p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-normal text-ink sm:text-4xl">Explore locktime, CLTV, CSV, and sequence</h1>
-        <p className="mt-4 text-base leading-7 text-stone-700 sm:text-lg sm:leading-8">
-          Build a regtest transaction with explicit nLockTime and sequence values, then generate CLTV or CSV script templates for opcode-level inspection.
-        </p>
-      </header>
+      <LabHeader
+        eyebrow="Timelock laboratory"
+        question="How can Bitcoin delay when funds are spent?"
+        description="Build a regtest transaction with explicit nLockTime and sequence values, then generate CLTV or CSV script templates for opcode-level inspection."
+        badges={["Advanced", "Consensus + policy", "Regtest"]}
+      />
 
       <WarningBox title="Consensus and policy meet here">
         <p>Transaction locktime only matters when at least one input sequence is non-final. CLTV is an absolute script lock; CSV is relative and depends on input sequence age.</p>
@@ -127,6 +127,12 @@ export function TimelockLab() {
 
       {transaction ? <TransactionResult result={transaction} /> : null}
       {script ? <ScriptResult result={script} /> : null}
+      <NextStepCard
+        title="What can I do when a transaction confirms too slowly?"
+        description="Study replace-by-fee and child-pays-for-parent policy for unconfirmed transactions."
+        href="/tx-control"
+        actionLabel="Continue to fee bumping"
+      />
     </div>
   );
 }
@@ -140,9 +146,13 @@ function TransactionResult({ result }: { result: LocktimeTransactionResponse }) 
         <StatusCard label="Complete" value={result.complete ? "yes" : "no"} detail="Wallet signing result" />
         <StatusCard label="Fee" value={result.fee_btc === null ? "unknown" : `${result.fee_btc.toFixed(8)} BTC`} detail="Funding fee" />
       </section>
-      <Artifact title="Signed transaction hex" value={result.signed_hex ?? result.sequence_hex} />
-      <Artifact title="testmempoolaccept" value={JSON.stringify(result.mempool_accept, null, 2)} />
-      <CommandExplanationCard title="Locktime transaction" command={result.cli_commands.join("\n")} rpcMethod={result.rpc_methods.join(", ")} parameters={`locktime=${result.locktime}, sequence=${result.sequence}`} explanation={result.explanation} concepts={result.concepts} rawJson={result.raw} />
+      <UnderTheHood summary="Under the hood: transaction hex, preflight, and RPC">
+        <div className="space-y-5">
+          <Artifact title="Signed transaction hex" value={result.signed_hex ?? result.sequence_hex} />
+          <Artifact title="testmempoolaccept" value={JSON.stringify(result.mempool_accept, null, 2)} />
+          <CommandExplanationCard title="Locktime transaction" command={result.cli_commands.join("\n")} rpcMethod={result.rpc_methods.join(", ")} parameters={`locktime=${result.locktime}, sequence=${result.sequence}`} explanation={result.explanation} concepts={result.concepts} rawJson={result.raw} />
+        </div>
+      </UnderTheHood>
     </div>
   );
 }
@@ -156,8 +166,12 @@ function ScriptResult({ result }: { result: TimelockScriptResponse }) {
         <StatusCard label="P2SH" value={result.p2sh ?? "unavailable"} detail="Nested address when available" />
         <StatusCard label="ASM" value={result.asm ?? "unavailable"} detail="Bitcoin Core decode" />
       </section>
-      <Artifact title="Script hex" value={result.script_hex} />
-      <CommandExplanationCard title="Timelock script template" command={result.cli_commands.join("\n")} rpcMethod={result.rpc_methods.join(", ")} parameters={`${result.mode}:${result.value}`} explanation={result.explanation} concepts={result.concepts} rawJson={result.raw} />
+      <UnderTheHood summary="Under the hood: script hex and RPC">
+        <div className="space-y-5">
+          <Artifact title="Script hex" value={result.script_hex} />
+          <CommandExplanationCard title="Timelock script template" command={result.cli_commands.join("\n")} rpcMethod={result.rpc_methods.join(", ")} parameters={`${result.mode}:${result.value}`} explanation={result.explanation} concepts={result.concepts} rawJson={result.raw} />
+        </div>
+      </UnderTheHood>
     </div>
   );
 }

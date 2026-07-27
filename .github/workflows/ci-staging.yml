@@ -164,6 +164,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Verify screenshot inventory and mirrors
+        shell: pwsh
+        working-directory: .
+        run: ./scripts/capture-screenshots.ps1 -VerifyExisting
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -219,18 +224,26 @@ jobs:
           test -f docs/docker-regtest.md
           test -f docs/supported-bitcoin-core.md
           test -f docs/verified-scenarios.md
+          test -f docs/scenario-authoring.md
+          test -f docs/proof-bundles.md
+          test -f docs/threat-model.md
+          test -f docs/curriculum-map.md
           test -f docs/testing-and-ci.md
+          test -f docs/release-notes-v0.1.0.md
+          test -f docs/migration-v0.1.0.md
+          test -f docs/release-readiness.md
 
       - name: Summarize release gate
         shell: bash
         run: |
           {
             echo "## BitScope release readiness"
+            echo "- Release candidate: v0.1.0"
             echo "- Backend tests passed"
             echo "- Verified Scenarios security, cleanup, redaction, report, and export gates passed"
             echo "- Verified Scenarios passed twice against disposable Bitcoin Core 28.1 datadirs"
             echo "- Community Treasury Recovery flagship and Core-reaching attacks passed"
             echo "- Frontend type check, lint, and production build passed"
             echo "- Docker Compose config validated"
-            echo "- Required teaching and operations docs are present"
+            echo "- Required teaching, threat-model, migration, and release docs are present"
           } >> "$GITHUB_STEP_SUMMARY"

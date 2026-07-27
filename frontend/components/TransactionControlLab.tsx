@@ -5,6 +5,7 @@ import { FormEvent, useState } from "react";
 import { CommandExplanationCard } from "@/components/CommandExplanationCard";
 import { StatusCard } from "@/components/StatusCard";
 import { WarningBox } from "@/components/WarningBox";
+import { LabHeader, NextStepCard, UnderTheHood } from "@/components/learning/LearningLab";
 import {
   CpfpChildResponse,
   RbfBumpResponse,
@@ -41,13 +42,12 @@ export function TransactionControlLab() {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      <header className="max-w-3xl">
-        <p className="text-sm font-semibold uppercase text-forest">Transaction control lab</p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-normal text-ink sm:text-4xl">Study RBF and CPFP policy</h1>
-        <p className="mt-4 text-base leading-7 text-stone-700 sm:text-lg sm:leading-8">
-          Inspect unconfirmed transaction policy, bump wallet-owned replaceable transactions, and build child-pays-for-parent transactions on regtest.
-        </p>
-      </header>
+      <LabHeader
+        eyebrow="Transaction control lab"
+        question="What can I do when a transaction confirms too slowly?"
+        description="Inspect unconfirmed transaction policy, bump wallet-owned replaceable transactions, and build child-pays-for-parent transactions on regtest."
+        badges={["Advanced", "RBF + CPFP", "Regtest actions"]}
+      />
 
       <WarningBox title="Regtest safety boundary">
         <p>RBF and CPFP actions can broadcast transactions. BitScope only enables the action endpoints when the backend is configured for regtest.</p>
@@ -82,6 +82,12 @@ export function TransactionControlLab() {
         <RbfPanel defaultTxid={policy?.txid ?? txid} />
         <CpfpPanel defaultTxid={policy?.txid ?? txid} />
       </section>
+      <NextStepCard
+        title="Compare policy outcomes across node settings"
+        description="Use the typed comparison tool to see when policy checks apply and how results differ without confusing policy with consensus."
+        href="/policies/compare"
+        actionLabel="Open policy comparison"
+      />
     </div>
   );
 }
@@ -110,15 +116,17 @@ function PolicyResult({ policy }: { policy: TransactionPolicyResponse }) {
         <StatusCard label="Modified fee" value={formatBtc(policy.modified_fee_btc)} detail="After prioritization" />
       </section>
 
-      <CommandExplanationCard
-        title="Mempool policy lookup"
-        command={policy.cli_commands.join("\n")}
-        rpcMethod={policy.rpc_methods.join(", ")}
-        parameters={`["${policy.txid}"]`}
-        explanation={policy.explanation}
-        concepts={policy.concepts}
-        rawJson={policy.raw}
-      />
+      <UnderTheHood summary="Under the hood: mempool policy RPC">
+        <CommandExplanationCard
+          title="Mempool policy lookup"
+          command={policy.cli_commands.join("\n")}
+          rpcMethod={policy.rpc_methods.join(", ")}
+          parameters={`["${policy.txid}"]`}
+          explanation={policy.explanation}
+          concepts={policy.concepts}
+          rawJson={policy.raw}
+        />
+      </UnderTheHood>
     </div>
   );
 }
@@ -263,7 +271,9 @@ function RbfResult({ result }: { result: RbfBumpResponse }) {
           <ul className="space-y-1">{result.errors.map((item) => <li key={item}>{item}</li>)}</ul>
         </WarningBox>
       ) : null}
-      <CommandExplanationCard title="RBF bumpfee" command={result.cli_commands.join("\n")} rpcMethod={result.rpc_methods.join(", ")} parameters={`["${result.original_txid}"]`} explanation={result.explanation} concepts={result.concepts} rawJson={result.raw} />
+      <UnderTheHood summary="Under the hood: RBF bumpfee RPC">
+        <CommandExplanationCard title="RBF bumpfee" command={result.cli_commands.join("\n")} rpcMethod={result.rpc_methods.join(", ")} parameters={`["${result.original_txid}"]`} explanation={result.explanation} concepts={result.concepts} rawJson={result.raw} />
+      </UnderTheHood>
       {result.replacement_txid ? <ExplorerLink txid={result.replacement_txid} /> : null}
     </div>
   );
@@ -278,7 +288,9 @@ function CpfpResult({ result }: { result: CpfpChildResponse }) {
         <StatusCard label="Broadcast" value={result.broadcast ? "yes" : "no"} detail={result.child_txid ?? "Built for review"} />
       </div>
       <HexField label="Signed hex" value={result.signed_hex ?? "not available"} />
-      <CommandExplanationCard title="CPFP child transaction" command={result.cli_commands.join("\n")} rpcMethod={result.rpc_methods.join(", ")} parameters={`["${result.parent_txid}:${result.parent_vout}"]`} explanation={result.explanation} concepts={result.concepts} rawJson={result.raw} />
+      <UnderTheHood summary="Under the hood: CPFP transaction RPC">
+        <CommandExplanationCard title="CPFP child transaction" command={result.cli_commands.join("\n")} rpcMethod={result.rpc_methods.join(", ")} parameters={`["${result.parent_txid}:${result.parent_vout}"]`} explanation={result.explanation} concepts={result.concepts} rawJson={result.raw} />
+      </UnderTheHood>
       {result.child_txid ? <ExplorerLink txid={result.child_txid} /> : null}
     </div>
   );

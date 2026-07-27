@@ -1,27 +1,31 @@
 # BitScope
 
-**An interactive Bitcoin Core laboratory powered entirely by your own node.**
+> **BitScope is a reproducible Bitcoin protocol laboratory that constructs, executes, attacks and verifies Bitcoin transactions against a real Bitcoin Core node.**
 
-BitScope is a learning-focused Bitcoin Core explorer and laboratory inspired by *Learning Bitcoin from the Command Line*. It is not a hosted block explorer clone: every major screen connects UI output back to `bitcoin-cli`, JSON-RPC methods, raw Bitcoin Core JSON, and a plain-English explanation.
+BitScope is local-first, regtest-focused, Bitcoin Core-backed, reproducible, educational, evidence-driven, and designed for protocol experimentation. Its Verified Scenarios create isolated wallets and current-run transactions, exercise valid and intentionally invalid paths, classify Bitcoin Core outcomes, record lifecycle evidence, clean owned state, and export deterministic proof bundles.
+
+BitScope is not a hosted explorer, mainnet wallet, custody service, replacement for Bitcoin Core, production treasury coordinator, or guarantee that a policy is safe for real funds. A successful regtest scenario proves only the behavior observed under its recorded Bitcoin Core version, configuration, and assumptions.
 
 ## Screenshots
 
-These screenshots show BitScope interacting with a local regtest node: node status, guided Demo Mode, wallet workflows, transaction inspection, script exploration, and the concept library.
+These screenshots show the learner-first BitScope experience backed by a local regtest node. Regenerate the complete set with `.\scripts\capture-screenshots.ps1`; see [Screenshot Capture](docs/screenshots/README.md) for validation and review requirements.
 
-| Node dashboard | Demo Mode |
+| Learner Home | First Transaction |
 | --- | --- |
-| ![BitScope node dashboard](docs/screenshots/dashboard.png) | ![BitScope Demo Mode](docs/screenshots/demo-mode.png) |
+| ![BitScope learner Home](docs/screenshots/home.png) | ![BitScope First Transaction guided lab](docs/screenshots/first-transaction.png) |
 
-| Wallet lab | Transaction explorer |
+| Node Details | Learning Path |
 | --- | --- |
-| ![BitScope wallet lab](docs/screenshots/wallet-lab.png) | ![BitScope transaction explorer](docs/screenshots/transaction-explorer.png) |
+| ![BitScope Node Details](docs/screenshots/node-details.png) | ![BitScope curriculum Learning Path](docs/screenshots/learning-path.png) |
 
-| Script Lab | Learning library |
+| Reviewer Mode | Concept Library |
 | --- | --- |
-| ![BitScope Script Lab](docs/screenshots/script-lab.png) | ![BitScope learning library](docs/screenshots/learning-library.png) |
+| ![BitScope Reviewer Mode](docs/screenshots/reviewer-mode.png) | ![BitScope Concept Library](docs/screenshots/learning-library.png) |
 
 ## What BitScope Teaches
 
+- Verified transaction workflows: lifecycle, opt-in RBF replacement, multisig PSBT coordination, absolute-height CLTV, and Community Treasury Recovery.
+- Evidence review: expected versus unexpected failures, backend-recorded lifecycle events, redacted Core output, deterministic manifests, and proof-bundle inspection.
 - Local node state: chain selection, sync, pruning, peers, network reachability, and live status.
 - Blocks and transactions: headers, proof of work, Merkle roots, inputs, outputs, witnesses, fees, locktime, and the UTXO model.
 - Wallet and regtest workflows: wallet loading, descriptors, addresses, UTXOs, mining, faucet sends, confirmations, and safe local spending.
@@ -41,6 +45,7 @@ These screenshots show BitScope interacting with a local regtest node: node stat
 
 Implemented learning surfaces include:
 
+- Verified Scenarios, Reviewer Mode, Curriculum and Challenge Mode, policy comparison, lifecycle timelines, and deterministic proof export.
 - Dashboard, Live monitor, Peer/privacy dashboard, Integrations, and RPC explorer.
 - Blocks, Transactions, Tx Control, Mempool, Fees, Address, and Local Indexer.
 - Wallet, Regtest, Multisig, PSBT, Timelocks, Descriptors, Taproot, Keys.
@@ -194,10 +199,17 @@ CI runs backend hardening gates, the complete live suite twice against clean dis
 - [Docker regtest](docs/docker-regtest.md): full local stack, reset, and configuration.
 - [Regtest guide](docs/regtest-guide.md): mining, coinbase maturity, and demo flow.
 - [Demo script](docs/demo-script.md): reviewer-facing walkthrough.
+- [Verified Scenarios](docs/verified-scenarios.md): catalogue and proved scenario behavior.
+- [Scenario authoring](docs/scenario-authoring.md): closed-definition, execution, evidence, cleanup, and review contract.
+- [Proof bundles](docs/proof-bundles.md): deterministic archive structure and verification.
+- [Threat model](docs/threat-model.md): assets, trust boundaries, mitigations, and residual risk.
+- [Curriculum map](docs/curriculum-map.md): LBCLI Chapters 3–13 mapped only to implemented capabilities.
+- [Learner-first implementation plan](docs/learner-first-experience-plan.md): pre-v0.1.0 Home, navigation, flagship journey, shared lab pattern, and usability gates.
 - [Live RPC testing](docs/live-rpc-testing.md): isolated live-node pytest lifecycle and regtest failure mitigations.
 - [Testing and CI](docs/testing-and-ci.md): Phase 10 commands, coverage map, and release-readiness gates.
 - [Supported Bitcoin Core](docs/supported-bitcoin-core.md): pinned CI version, support policy, and deterministic regtest coverage.
 - [Limitations](docs/limitations.md): no hosted APIs, address-history limits, mainnet safety.
+- [Release readiness](docs/release-readiness.md): v0.1.0 evidence, checklist, verification, and deferred work.
 - [Contributing](CONTRIBUTING.md): development workflow, verification commands, safety invariants, and pull-request expectations.
 
 ## Demo Story

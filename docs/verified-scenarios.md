@@ -2,6 +2,18 @@
 
 Verified Scenarios are reviewed backend workflows, not user-supplied RPC scripts. A definition may compose only the closed step and assertion unions in `app.models.scenario`; execution belongs in a backend-owned adapter with the narrowest RPC capability that can perform the workflow.
 
+## Catalogue
+
+| Scenario | Version | Proved positive path | Proved negative boundary |
+| --- | --- | --- | --- |
+| Transaction lifecycle | 1.0.0 | preflight, mempool, confirmation, decoding | one-satoshi overspend rejected as `bad-txns-in-belowout` |
+| RBF replacement | 1.0.0 | higher-fee replacement evicts and confirms | insufficient incremental fee rejected by `bumpfee` |
+| Multisig PSBT | 1.0.0 | staged 2-of-3 signing, finalization, confirmation | one signature cannot finalize |
+| CLTV timelock | 1.0.0 | unchanged spend accepted at exact height | premature, final-sequence, and low-locktime variants rejected |
+| Community Treasury Recovery | 1.0.0 | immediate, five-block recovery, ten-block emergency | six threshold/timelock/sequence failures exactly classified |
+
+Every catalogue entry is regtest-only, uses current-run resources, records cleanup, exports deterministic evidence, and has pinned live-node coverage. CPFP and OP_RETURN remain implemented labs but deferred optional scenarios.
+
 ## Authoring contract
 
 1. Define the objective, phases, typed artifact references, assertions, and cleanup as an immutable versioned `ScenarioDefinition`.
@@ -72,3 +84,5 @@ All five mandatory scenarios export typed, ordered lifecycle evidence and a dete
 ## Challenge completion reuse
 
 Challenge Mode does not add a second transaction validator. Each challenge identifies one reviewed scenario plus a bounded subset of its typed assertions and canonical evidence. Completion requires the owner-scoped run to be verified, cleanup to be complete, Bitcoin Core identity to be recorded, every required assertion to have passed, and every required artifact to load with its stored SHA-256 identity. The final explanation remains locked until those checks pass, and the exported completion document cites the exact artifact hashes. See [Curriculum Mapping and Challenge Mode](curriculum-and-challenge-mode.md).
+
+See [Scenario Authoring](scenario-authoring.md) for the contribution checklist and [Proof Bundles](proof-bundles.md) for the export and independent-verification contract.
